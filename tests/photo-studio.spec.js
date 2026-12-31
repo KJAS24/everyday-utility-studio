@@ -361,7 +361,7 @@ test('Business Assistant adds invoice items and calculates intra-state GST', asy
   await page.locator('#biz-items input[data-field="description"]').first().fill('Consulting');
   await page.locator('#biz-items input[data-field="quantity"]').first().fill('2');
   await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
-  await page.locator('#biz-items select[data-field="gst"]').first().selectOption('18');
+  await page.locator('#biz-items input[data-field="gst"]').first().fill('18');
   await expect(page.locator('#biz-subtotal')).toHaveText('₹2,000.00');
   await expect(page.locator('#biz-cgst')).toHaveText('₹180.00');
   await expect(page.locator('#biz-sgst')).toHaveText('₹180.00');
@@ -407,7 +407,7 @@ test('Business Assistant supports mixed GST rates and HSN/SAC details', async ({
   await second.locator('[data-field="description"]').fill('Printed material');
   await second.locator('[data-field="hsn"]').fill('4901');
   await second.locator('[data-field="rate"]').fill('500');
-  await second.locator('[data-field="gst"]').selectOption('5');
+  await second.locator('[data-field="gst"]').fill('5');
   await expect(page.locator('#biz-tax-total')).toHaveText('₹205.00');
   await expect(page.locator('#biz-total')).toHaveText('₹1,705.00');
   await expect(page.locator('#biz-preview-rows')).toContainText('9983');
