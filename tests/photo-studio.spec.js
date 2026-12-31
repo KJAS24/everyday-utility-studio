@@ -31,6 +31,23 @@ test('Europe country photo profiles show country-specific physical requirements'
   await expect(page.locator('#application-details')).toContainText('does not clearly state a fixed height');
 });
 
+
+test('European visa catalogue covers country-specific dimensions and exceptions', async ({page}) => {
+  const checks=[
+    ['switzerland-schengen-india','35–40 mm in width'],
+    ['italy-schengen-india','35 mm wide × 45 mm high'],
+    ['croatia-schengen-india','35 mm wide × 45 mm high'],
+    ['portugal-schengen-india','35–40 mm in width'],
+    ['spain-schengen-india','35 mm wide × 45 mm high'],
+    ['greece-schengen-india','3.5 cm wide × 4 cm high'],
+    ['austria-schengen-india','35–45 mm in width']
+  ];
+  for(const [value,expected] of checks){
+    await page.locator('#application-profile').selectOption(value);
+    await expect(page.locator('#application-details')).toContainText(expected);
+  }
+});
+
 test('visa profiles distinguish digital upload from printed photo requirements', async ({page}) => {
   await page.locator('#application-profile').selectOption('us-ds160');
   await expect(page.locator('#application-details')).toContainText('600 × 600 px');
