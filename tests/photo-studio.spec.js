@@ -353,3 +353,43 @@ test('browser history back returns from a tool view to the tile launcher', async
   await expect(page.locator('.tool-hub')).toBeVisible();
   await expect(page.locator('#pdf-studio')).toBeHidden();
 });
+
+test('Business Assistant adds invoice items and calculates intra-state GST', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-seller').fill('Example Services');
+  await page.locator('#biz-customer').fill('Customer One');
+  await page.locator('#biz-items input[data-field="description"]').first().fill('Consulting');
+  await page.locator('#biz-items input[data-field="quantity"]').first().fill('2');
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
+  await page.locator('#biz-gst-rate').selectOption('18');
+  await expect(page.locator('#biz-subtotal')).toHaveText('₹2,000.00');
+  await expect(page.locator('#biz-cgst')).toHaveText('₹180.00');
+  await expect(page.locator('#biz-sgst')).toHaveText('₹180.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹2,360.00');
+});
+test('Business Assistant calculates interstate IGST and discount', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
+  await page.locator('#biz-discount').fill('10');
+  await page.locator('#biz-tax-mode').selectOption('inter');
+  await expect(page.locator('#biz-taxable')).toHaveText('₹900.00');
+  await expect(page.locator('#biz-igst')).toHaveText('₹162.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹1,062.00');
+  await expect(page.locator('#biz-cgst-row')).toBeHidden();
+});
+test('Business Assistant supports adding and removing line items', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-add-item').click();
+  await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
+  await page.locator('#biz-items .business-remove').last().click();
+  await expect(page.locator('#biz-items .business-item')).toHaveCount(1);
+});
+test('Business Assistant validates required parties and prevents invalid numbers', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-print').click();
+  await expect(page.locator('#biz-status')).toContainText('Enter your business name and customer name');
+  await page.locator('#biz-seller').fill('Example');
+  await page.locator('#biz-customer').fill('Customer');
+  await page.locator('#biz-items input[data-field="quantity"]').first().fill('-2');
+  await expect(page.locator('#biz-status')).toContainText('valid quantity and unit price');
+});
