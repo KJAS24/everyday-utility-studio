@@ -574,3 +574,60 @@ test('Finance Planner internal navigation stays inside the planner and supports 
   await expect(page).toHaveURL(/#finance-records$/);
   await expect(page.locator('#finance-planner')).toBeVisible();
 });
+
+test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('#holding-name').fill('Index Fund');
+  await page.locator('#holding-invested').fill('100000');
+  await page.locator('#holding-current').fill('125000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await expect(page.locator('#finance-holding-count')).toContainText('1 holdings');
+  await expect(page.locator('#finance-invested-total')).toContainText('₹1,00,000');
+  await expect(page.locator('#finance-current-total')).toContainText('₹1,25,000');
+  await expect(page.locator('#finance-gain-total')).toContainText('₹25,000');
+  await expect(page.locator('#finance-return-total')).toHaveText('25.00%');
+  await expect(page.locator('#finance-allocation')).toContainText('Mutual funds');
+});
+test('Finance Planner V2 tracks property value, rental yield and outstanding payment', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('#property-name').fill('Rental flat');
+  await page.locator('#property-cost').fill('20000000');
+  await page.locator('#property-value').fill('25000000');
+  await page.locator('#property-rent').fill('100000');
+  await page.locator('#property-expenses').fill('10000');
+  await page.locator('#property-outstanding').fill('500000');
+  await page.locator('#finance-property-form button[type="submit"]').click();
+  await expect(page.locator('#finance-property-value')).toContainText('₹2,50,00,000');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹2,45,00,000');
+  await expect(page.locator('#finance-property-list')).toContainText('4.80%');
+  await expect(page.locator('#finance-property-list')).toContainText('₹90,000');
+});
+test('Finance Planner V2 saves goals and insurance policies locally and restores V2 backup', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('#goal-name').fill('Home purchase');
+  await page.locator('#goal-target').fill('30000000');
+  await page.locator('#goal-current').fill('5000000');
+  await page.locator('#goal-monthly').fill('100000');
+  await page.locator('#finance-goal-form button[type="submit"]').click();
+  await expect(page.locator('#finance-goal-list')).toContainText('16.7%');
+  await page.locator('#policy-name').fill('Family health cover');
+  await page.locator('#policy-cover').fill('2500000');
+  await page.locator('#policy-premium').fill('30000');
+  await page.locator('#finance-policy-form button[type="submit"]').click();
+  await expect(page.locator('#finance-policy-count')).toContainText('1 policies');
+  await expect(page.locator('#finance-policy-list')).toContainText('Family health cover');
+  await page.reload();
+  await expect(page.locator('#finance-goal-list')).toContainText('Home purchase');
+  await expect(page.locator('#finance-policy-list')).toContainText('Family health cover');
+});
+test('Finance Planner V2 migrates existing V1 records without losing data', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('everyday-utility-finance-v1', JSON.stringify({version:1,records:[{id:'old-1',type:'asset',name:'Old savings',category:'Cash & deposits',amountPaise:12500000,date:'2026-12-01',recurrence:'once'}]})));
+  await page.goto('/#finance-planner');
+  await expect(page.locator('#finance-record-count')).toContainText('1 records');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹1,25,000');
+  await page.locator('#holding-name').fill('New fund');
+  await page.locator('#holding-invested').fill('10000');
+  await page.locator('#holding-current').fill('11000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await expect(page.locator('#finance-net-worth')).toContainText('₹1,36,000');
+});
