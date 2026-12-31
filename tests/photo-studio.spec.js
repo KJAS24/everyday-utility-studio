@@ -11,7 +11,7 @@ async function pngFixture(page, width=1200, height=800) {
 test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
-  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
+  if (title.includes('homepage') || title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
   const target = title.includes('finance') ? 'finance-planner' :
     title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
     title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
@@ -621,8 +621,10 @@ test('Finance Planner V2 saves goals and insurance policies locally and restores
   await expect(page.locator('#finance-policy-list')).toContainText('Family health cover');
 });
 test('Finance Planner V2 migrates existing V1 records without losing data', async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('everyday-utility-finance-v1', JSON.stringify({version:1,records:[{id:'old-1',type:'asset',name:'Old savings',category:'Cash & deposits',amountPaise:12500000,date:'2026-12-01',recurrence:'once'}]})));
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('everyday-utility-finance-v1', JSON.stringify({version:1,records:[{id:'old-1',type:'asset',name:'Old savings',category:'Cash & deposits',amountPaise:12500000,date:'2026-12-01',recurrence:'once'}]})));
   await page.goto('/#finance-planner');
+  await page.reload();
   await expect(page.locator('#finance-record-count')).toContainText('1 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹1,25,000');
   await page.locator('#holding-name').fill('New fund');
