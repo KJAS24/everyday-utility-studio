@@ -559,6 +559,8 @@ test('homepage groups document utilities, Business Assistant and Finance Planner
   await expect(page.locator('.tool-category-feature.tile-business')).toBeVisible();
   await expect(page.locator('.tool-category-feature.tile-finance')).toBeVisible();
   await expect(page.locator('#documents-category-title')).toHaveText('Documents, Photos & PDF Studio');
+  const firstToolHeight = await page.locator('.tool-category-documents .tool-tile').first().evaluate(el => el.getBoundingClientRect().height);
+  expect(firstToolHeight).toBeLessThan(300);
 });
 test('Finance Planner internal navigation stays inside the planner and supports browser history', async ({page}) => {
   await page.goto('/#finance-planner');
