@@ -19,6 +19,33 @@ test('tool launcher uses four styled interactive square cards', async ({page}) =
   await expect(page.locator('.tool-hub')).toBeVisible();
   await expect(tiles.nth(0)).toHaveCSS('border-radius','20px');
 });
+test('Europe country photo profiles show country-specific physical requirements', async ({page}) => {
+  await page.locator('#application-profile').selectOption('germany-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('35 mm wide × 45 mm high');
+  await expect(page.locator('#application-details')).toContainText('Chennai');
+  await page.locator('#application-profile').selectOption('france-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('32–36 mm');
+  await expect(page.locator('#application-details')).toContainText('white is not permitted');
+  await page.locator('#application-profile').selectOption('netherlands-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('35 mm wide × 45 mm high');
+  await page.locator('#application-profile').selectOption('belgium-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('does not clearly state a fixed height');
+});
+test('European visa catalogue covers country-specific dimensions and exceptions', async ({page}) => {
+  const checks=[
+    ['switzerland-schengen-india','35–40 mm in width'],
+    ['italy-schengen-india','35 mm wide × 45 mm high'],
+    ['croatia-schengen-india','35 mm wide × 45 mm high'],
+    ['portugal-schengen-india','35–40 mm in width'],
+    ['spain-schengen-india','35 mm wide × 45 mm high'],
+    ['greece-schengen-india','3.5 cm wide × 4 cm high'],
+    ['austria-schengen-india','35–45 mm in width']
+  ];
+  for(const [value,expected] of checks){
+    await page.locator('#application-profile').selectOption(value);
+    await expect(page.locator('#application-details')).toContainText(expected);
+  }
+});
 test('application guide shows source-backed UPSC requirements', async ({page}) => {
   await expect(page.locator('#application-details')).toContainText('20 KB');
   await expect(page.locator('#application-details')).toContainText('300 KB');
