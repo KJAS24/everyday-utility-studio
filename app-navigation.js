@@ -1,0 +1,24 @@
+(() => {
+  const hub=document.querySelector('.tool-hub');
+  const hero=document.querySelector('.hero');
+  const back=document.getElementById('workspace-back');
+  const views=['application-guide','photo-resizer','signature-studio','pdf-studio'];
+  const sections=views.map(id=>document.getElementById(id)).filter(Boolean);
+  const hide=el=>el&&el.classList.add('view-hidden');
+  const show=el=>el&&el.classList.remove('view-hidden');
+  function render(id){
+    const valid=views.includes(id)?id:null;
+    const home=!valid;
+    show(hub); if(home){show(hero);sections.forEach(hide);} else {hide(hero);hide(hub);sections.forEach(el=>el.id===valid?show(el):hide(el));}
+    if(valid==='application-guide')show(document.getElementById('document-disclaimer'));else hide(document.getElementById('document-disclaimer'));
+    back.hidden=home;
+    document.title=home?'Photo & Application Document Studio | Everyday Utility Studio':(document.querySelector('#'+valid+' h2')?.textContent||'Document tool')+' | Everyday Utility Studio';
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function routeFromHash(){const id=location.hash.replace(/^#/,'');render(views.includes(id)?id:null);}
+  document.querySelectorAll('.tool-tile').forEach(tile=>tile.addEventListener('click',event=>{event.preventDefault();const id=tile.getAttribute('href').slice(1);history.pushState({toolView:id},'', '#'+id);render(id);}));
+  back.addEventListener('click',()=>{if(history.state&&history.state.toolView){history.back();}else{history.pushState({},'',location.pathname+location.search);render(null);}});
+  window.addEventListener('popstate',routeFromHash);
+  window.addEventListener('hashchange',routeFromHash);
+  routeFromHash();
+})();
