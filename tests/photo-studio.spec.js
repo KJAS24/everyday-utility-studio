@@ -122,3 +122,33 @@ test('mobile layout fits viewport and signature canvas remains touch-ready', asy
   expect(layout.touchAction).toBe('none');
   expect(layout.columns.trim().split(/\\s+/)).toHaveLength(1);
 });
+
+test('document preparation disclaimer is visible and non-certifying', async ({page}) => {
+  await expect(page.locator('#document-disclaimer')).toContainText('does not guarantee acceptance');
+  await expect(page.locator('#document-disclaimer')).toContainText('not affiliated');
+  await expect(page.locator('#document-disclaimer')).toContainText('processed locally');
+});
+
+test('changing photo output settings invalidates the previous download', async ({page}) => {
+  await page.locator('#file').setInputFiles(await pngFixture(page));
+  await page.locator('#process').click();
+  await expect(page.locator('#download')).toBeEnabled();
+  await page.locator('#format').selectOption('image/jpeg');
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#preview')).toBeHidden();
+});
+
+test('changing signature output settings invalidates the previous download', async ({page}) => {
+  const pad=page.locator('#signature-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const box=await pad.boundingBox();
+  await page.mouse.move(box.x+box.width*.2,box.y+box.height*.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.4,{steps:8});
+  await page.mouse.up();
+  await page.locator('#signature-prepare').click();
+  await expect(page.locator('#signature-download')).toBeEnabled();
+  await page.locator('#signature-width').fill('700');
+  await expect(page.locator('#signature-download')).toBeDisabled();
+  await expect(page.locator('#signature-preview')).toBeHidden();
+});
