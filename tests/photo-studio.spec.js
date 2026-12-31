@@ -11,7 +11,7 @@ async function pngFixture(page, width=1200, height=800) {
 test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
-  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
+  if (title.includes('homepage') || title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
   const target = title.includes('finance') ? 'finance-planner' :
     title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
     title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
@@ -23,17 +23,17 @@ test.beforeEach(async ({page}, testInfo) => {
     tile?.click();
   },target);
 });
-test('tool launcher uses six styled interactive square cards', async ({page}) => {
-  const tiles=page.locator('.tool-launcher .tool-tile');
-  await expect(tiles).toHaveCount(6);
-  await expect(tiles.nth(0)).toHaveAttribute('href','#application-guide');
-  await expect(tiles.nth(1)).toHaveAttribute('href','#photo-resizer');
-  await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
-  await expect(tiles.nth(3)).toHaveAttribute('href','#pdf-studio');
-  await expect(tiles.nth(4)).toHaveAttribute('href','#business-assistant');
-  await expect(tiles.nth(5)).toHaveAttribute('href','#finance-planner');
+test('homepage presents three workspaces with document tools grouped together', async ({page}) => {
+  const docs=page.locator('.tool-category-documents .tool-tile');
+  await expect(docs).toHaveCount(4);
+  await expect(docs.nth(0)).toHaveAttribute('href','#application-guide');
+  await expect(docs.nth(1)).toHaveAttribute('href','#photo-resizer');
+  await expect(docs.nth(2)).toHaveAttribute('href','#signature-studio');
+  await expect(docs.nth(3)).toHaveAttribute('href','#pdf-studio');
+  await expect(page.locator('.tool-category-feature.tile-business')).toHaveAttribute('href','#business-assistant');
+  await expect(page.locator('.tool-category-feature.tile-finance')).toHaveAttribute('href','#finance-planner');
   await expect(page.locator('.tool-hub')).toBeVisible();
-  const radius=await tiles.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
+  const radius=await docs.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
   expect(radius).not.toBe('0px');
 });
 test('Europe country photo profiles show country-specific physical requirements', async ({page}) => {
@@ -550,4 +550,86 @@ test('Business Assistant saves and reuses a business profile locally', async ({p
   await expect(page.locator('#biz-seller-address')).toHaveValue('Pune, Maharashtra');
   await expect(page.locator('#biz-seller-gstin')).toHaveValue('27ABCDE1234F1Z5');
   await expect(page.locator('#biz-place')).toHaveValue('Maharashtra');
+});
+
+test('homepage groups document utilities, Business Assistant and Finance Planner into three workspaces', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('.tool-category')).toHaveCount(1);
+  await expect(page.locator('.tool-category-documents .tool-tile')).toHaveCount(4);
+  await expect(page.locator('.tool-category-feature.tile-business')).toBeVisible();
+  await expect(page.locator('.tool-category-feature.tile-finance')).toBeVisible();
+  await expect(page.locator('#documents-category-title')).toHaveText('Documents, Photos & PDF Studio');
+});
+test('Finance Planner internal navigation stays inside the planner and supports browser history', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await expect(page.locator('#finance-planner')).toBeVisible();
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
+  await expect(page).toHaveURL(/#finance-records$/);
+  await expect(page.locator('#finance-planner')).toBeVisible();
+  await expect(page.locator('#finance-records')).toBeInViewport();
+  await page.locator('.finance-nav a[href="#finance-simulator"]').click();
+  await expect(page).toHaveURL(/#finance-simulator$/);
+  await expect(page.locator('#finance-simulator')).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL(/#finance-records$/);
+  await expect(page.locator('#finance-planner')).toBeVisible();
+});
+
+test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('#holding-name').fill('Index Fund');
+  await page.locator('#holding-invested').fill('100000');
+  await page.locator('#holding-current').fill('125000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await expect(page.locator('#finance-holding-count')).toContainText('1 holdings');
+  await expect(page.locator('#finance-invested-total')).toContainText('₹1,00,000');
+  await expect(page.locator('#finance-current-total')).toContainText('₹1,25,000');
+  await expect(page.locator('#finance-gain-total')).toContainText('₹25,000');
+  await expect(page.locator('#finance-return-total')).toHaveText('25.00%');
+  await expect(page.locator('#finance-allocation')).toContainText('Mutual funds');
+});
+test('Finance Planner V2 tracks property value, rental yield and outstanding payment', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('#property-name').fill('Rental flat');
+  await page.locator('#property-cost').fill('20000000');
+  await page.locator('#property-value').fill('25000000');
+  await page.locator('#property-rent').fill('100000');
+  await page.locator('#property-expenses').fill('10000');
+  await page.locator('#property-outstanding').fill('500000');
+  await page.locator('#finance-property-form button[type="submit"]').click();
+  await expect(page.locator('#finance-property-value')).toContainText('₹2,50,00,000');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹2,45,00,000');
+  await expect(page.locator('#finance-property-list')).toContainText('4.80%');
+  await expect(page.locator('#finance-property-list')).toContainText('₹90,000');
+});
+test('Finance Planner V2 saves goals and insurance policies locally and restores V2 backup', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('#goal-name').fill('Home purchase');
+  await page.locator('#goal-target').fill('30000000');
+  await page.locator('#goal-current').fill('5000000');
+  await page.locator('#goal-monthly').fill('100000');
+  await page.locator('#finance-goal-form button[type="submit"]').click();
+  await expect(page.locator('#finance-goal-list')).toContainText('16.7%');
+  await page.locator('#policy-name').fill('Family health cover');
+  await page.locator('#policy-cover').fill('2500000');
+  await page.locator('#policy-premium').fill('30000');
+  await page.locator('#finance-policy-form button[type="submit"]').click();
+  await expect(page.locator('#finance-policy-count')).toContainText('1 policies');
+  await expect(page.locator('#finance-policy-list')).toContainText('Family health cover');
+  await page.reload();
+  await expect(page.locator('#finance-goal-list')).toContainText('Home purchase');
+  await expect(page.locator('#finance-policy-list')).toContainText('Family health cover');
+});
+test('Finance Planner V2 migrates existing V1 records without losing data', async ({page}) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('everyday-utility-finance-v1', JSON.stringify({version:1,records:[{id:'old-1',type:'asset',name:'Old savings',category:'Cash & deposits',amountPaise:12500000,date:'2026-12-01',recurrence:'once'}]})));
+  await page.goto('/#finance-planner');
+  await page.reload();
+  await expect(page.locator('#finance-record-count')).toContainText('1 records');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹1,25,000');
+  await page.locator('#holding-name').fill('New fund');
+  await page.locator('#holding-invested').fill('10000');
+  await page.locator('#holding-current').fill('11000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await expect(page.locator('#finance-net-worth')).toContainText('₹1,36,000');
 });

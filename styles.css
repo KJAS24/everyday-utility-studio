@@ -77,3 +77,62 @@
 .finance-field-disabled{opacity:.58}.finance-field-disabled select{cursor:not-allowed}
 
 .business-saved-tools{display:grid;gap:10px;margin:18px 0 22px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f7faf9}.business-save-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.business-save-row .field{margin:0}.business-save-row .button{white-space:nowrap;min-height:42px}.business-saved-tools .note{margin:0}@media(max-width:560px){.business-save-row{grid-template-columns:minmax(0,1fr)}.business-save-row .button{width:100%}}
+
+/* Homepage: three product workspaces */
+.tool-category-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.85fr);gap:18px;align-items:stretch}
+.tool-category{min-width:0;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#f8fbfa,#f2f6f7)}
+.tool-category-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.tool-category-number{display:block;color:var(--teal);font-size:10px;font-weight:850;letter-spacing:1.1px}
+.tool-category-heading h3{margin:6px 0;font-size:clamp(18px,2vw,23px);letter-spacing:-.45px}
+.tool-category-heading p{max-width:520px;margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.tool-category-count{flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-size:11px;font-weight:750}
+.tool-category-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool-category-tools .tool-tile{min-height:190px;aspect-ratio:auto;padding:16px;border-radius:16px;box-shadow:0 4px 14px rgba(24,50,55,.045)}
+.tool-category-tools .tool-tile-copy{padding-top:14px;gap:6px}
+.tool-category-tools .tool-tile-copy strong{font-size:15px}
+.tool-category-tools .tool-tile-copy small{font-size:11.5px}
+.tool-category-tools .tool-tile-bottom{margin-top:12px;padding-top:10px;font-size:11px}
+.tool-category-side{display:grid;grid-template-rows:1fr 1fr;gap:18px;min-width:0}
+.tool-category-feature.tool-tile{display:flex;min-height:205px;aspect-ratio:auto;padding:22px;border-radius:22px;box-shadow:0 7px 20px rgba(24,50,55,.055)}
+.tool-category-feature .tool-category-number{margin-bottom:12px}
+.tool-category-feature-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:10px;border-radius:15px;background:rgba(255,255,255,.78);font-size:25px;font-weight:800;color:#315b94}
+.tool-category-feature>strong{font-size:19px;line-height:1.25}
+.tool-category-feature>small{max-width:440px;margin-top:7px;color:#5d6d76;font-size:12.5px;line-height:1.55}
+.tool-category-feature-cta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid rgba(31,61,67,.1);font-size:12px;font-weight:800;color:#315e58}
+.tool-category-feature.tile-business{background:linear-gradient(145deg,#e2f3ec,#f5fbf7)}
+.tool-category-feature.tile-finance{background:linear-gradient(145deg,#e7efff,#f6f9ff)}
+.tool-category-feature.tile-finance .tool-category-feature-icon{color:#315b94}
+@media(max-width:850px){.tool-category-layout{grid-template-columns:1fr}.tool-category-side{grid-template-columns:1fr 1fr;grid-template-rows:none}}
+@media(max-width:560px){.tool-category{padding:14px}.tool-category-tools{gap:9px}.tool-category-tools .tool-tile{min-height:175px;padding:12px}.tool-category-tools .tool-icon{width:42px;height:42px;font-size:22px}.tool-category-tools .tool-tile-copy strong{font-size:13px}.tool-category-tools .tool-tile-copy small{font-size:10.5px}.tool-category-tools .tool-tile-bottom{font-size:10px}.tool-category-side{grid-template-columns:1fr}.tool-category-feature.tool-tile{min-height:190px;padding:18px}}
+
+/* Personal Finance Planner V2 — wealth management workspace */
+.finance-workspace .heading p{max-width:720px}
+.finance-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.finance-allocation{display:grid;gap:13px}
+.finance-allocation-row{display:grid;gap:6px}
+.finance-allocation-label{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.finance-allocation-label strong{font-variant-numeric:tabular-nums}
+.finance-allocation-track,.finance-goal-track{height:9px;overflow:hidden;border-radius:99px;background:#e8eeec}
+.finance-allocation-track span,.finance-goal-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2c897a,#80b9a2)}
+.finance-performance-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.finance-performance-grid>div{display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfc}
+.finance-performance-grid span{font-size:11px;color:var(--muted);font-weight:700}
+.finance-performance-grid strong{font-size:clamp(15px,1.8vw,21px);overflow-wrap:anywhere}
+.finance-quality{margin:12px 0 0;padding:10px 12px;border-radius:9px;background:#f2f7f5;color:#496b60;font-size:12px}
+.finance-goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0}
+.finance-goal-card{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.finance-goal-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.finance-goal-head strong{font-size:15px}
+.finance-goal-head span{font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
+.finance-goal-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.finance-goal-card .finance-remove{justify-self:end}
+.finance-projection-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.finance-projection-grid .finance-projection{margin:0}
+.finance-nav{position:relative}
+.finance-nav a{scroll-margin-top:15px}
+.finance-entry-panel>h3{margin-top:0;font-size:16px}
+.finance-entry-panel form{display:grid;gap:13px}
+.finance-table td{vertical-align:middle}
+.finance-table td:last-child .finance-remove{white-space:nowrap}
+@media(max-width:850px){.finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.finance-summary-grid,.finance-goal-grid,.finance-projection-grid{grid-template-columns:1fr}.finance-performance-grid{gap:8px}.finance-performance-grid>div{padding:10px}.finance-metrics{gap:8px}.finance-metric{padding:12px}.finance-metric strong{font-size:18px}.finance-form-grid{grid-template-columns:1fr}.finance-nav{gap:7px}.finance-nav a{font-size:11px;padding:7px 10px}}
