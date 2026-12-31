@@ -399,7 +399,7 @@ test('Business Assistant supports adding and removing line items', async ({page}
       visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden',
       style: { display: style.display, visibility: style.visibility, pointerEvents: style.pointerEvents, position: style.position, zIndex: style.zIndex },
       hitTarget: hit ? { tag: hit.tagName, id: hit.id, className: String(hit.className), ariaLabel: hit.getAttribute('aria-label') } : null,
-      parent: button.parentElement ? { className: button.parentElement.className, rect: (() => { const r = button.parentElement.getBoundingClientRect(); return { x:r.x, y:r.y, width:r.width, height:r.height }; })() } : null
+      ancestors: (() => { const out=[]; let node=button; for(let i=0;node&&i<7;i++,node=node.parentElement){const r=node.getBoundingClientRect(),s=getComputedStyle(node);out.push({tag:node.tagName,id:node.id,className:String(node.className),x:r.x,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,display:s.display,minWidth:s.minWidth,widthStyle:s.width,gridTemplateColumns:s.gridTemplateColumns});} return out; })()
     };
   });
   console.log('[business-remove-mobile-diagnostic]', JSON.stringify(removeDebug));
