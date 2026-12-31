@@ -101,6 +101,10 @@
   const unitSelect=$('dimension-unit'),dpiInput=$('dpi');
   function updateDimensionLabels(){const suffix=unitSelect.value==='px'?'px':unitSelect.value;document.querySelector('label[for="width"]').textContent='Width ('+suffix+')';document.querySelector('label[for="height"]').textContent='Height ('+suffix+')';dpiInput.disabled=unitSelect.value==='px';}
   unitSelect.addEventListener('change',updateDimensionLabels);updateDimensionLabels();
+  ['width','height','ratio','dimension-unit','dpi','maxkb','format'].forEach(id=>{
+    const el=$(id),event=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
+    el.addEventListener(event,()=>{if(blob)clearResult();});
+  });
   processBtn.addEventListener('click',prepare);
   downloadBtn.addEventListener('click',()=>{
     if(!blob||!resultUrl)return;
