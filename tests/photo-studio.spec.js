@@ -459,3 +459,42 @@ test('Business Assistant supports no-GST treatment without adding tax', async ({
   await expect(page.locator('#biz-sgst-row')).toBeHidden();
   await expect(page.locator('#biz-igst-row')).toBeHidden();
 });
+
+test('Personal Finance Planner records update dashboard totals and persist locally', async ({page}) => {
+  await page.locator('.tool-tile.tile-finance').click();
+  await expect(page.locator('#finance-planner')).toBeVisible();
+  await expect(page.locator('#finance-net-worth')).toContainText('₹0');
+  const add=async(type,name,amount)=>{
+    await page.locator('#finance-type').selectOption(type);
+    await page.locator('#finance-name').fill(name);
+    await page.locator('#finance-amount').fill(String(amount));
+    await page.locator('#finance-record-form button[type="submit"]').click();
+  };
+  await add('income','Salary',100000);
+  await add('expense','Monthly expenses',40000);
+  await add('asset','Savings',500000);
+  await add('liability','Loan balance',100000);
+  await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
+  await expect(page.locator('#finance-income')).toContainText('₹1,00,000');
+  await expect(page.locator('#finance-expenses')).toContainText('₹40,000');
+  await expect(page.locator('#finance-surplus')).toContainText('₹60,000');
+  await expect(page.locator('#finance-savings-rate')).toContainText('60.0%');
+  await page.reload();
+  await page.locator('.tool-tile.tile-finance').click();
+  await expect(page.locator('#finance-record-count')).toContainText('4 records');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
+});
+test('Personal Finance Planner simulator responds to changed assumptions', async ({page}) => {
+  await page.locator('.tool-tile.tile-finance').click();
+  const result=page.locator('#finance-future-value');
+  const initial=await result.textContent();
+  await page.locator('#finance-years').fill('15');
+  await expect(result).not.toHaveText(initial);
+  await expect(page.locator('#finance-projection-note')).toContainText('15 years');
+});
+test('Personal Finance Planner remains within a mobile viewport', async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chrome');
+  await page.locator('.tool-tile.tile-finance').click();
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+  expect(overflow).toBe(false);
+});
