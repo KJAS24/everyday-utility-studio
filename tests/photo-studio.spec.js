@@ -11,7 +11,7 @@ async function pngFixture(page, width=1200, height=800) {
 test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
-  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history')) return;
+  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
   const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
     title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
     title.includes('application') || title.includes('europe') || title.includes('european') ||
