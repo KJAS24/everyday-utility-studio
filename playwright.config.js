@@ -6,7 +6,7 @@ module.exports = defineConfig({
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:4173', ...devices['Desktop Chrome'] },
   webServer: {
-    command: 'npx http-server . -p 4173 -c-1',
+    command: 'node tests/server.js',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 15000
