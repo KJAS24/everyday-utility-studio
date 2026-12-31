@@ -11,10 +11,12 @@
   function load(f){
     if(!f)return;
     if(!f.type.startsWith('image/')){alert('Please choose an image file.');fileInput.value='';return;}
+    if(f.size>25*1024*1024){alert('Please choose an image smaller than 25 MB. This helps protect browser memory.');fileInput.value='';return;}
     clearResult(); file=f; processBtn.disabled=true; $('file-meta').textContent=f.name+' · '+fmt(f.size)+' · Reading image…';
     const tempUrl=URL.createObjectURL(f), im=new Image();
     im.onload=()=>{
       originalW=im.naturalWidth; originalH=im.naturalHeight;
+      if(!originalW||!originalH||originalW*originalH>40000000){URL.revokeObjectURL(tempUrl);file=null;fileInput.value='';$('file-meta').textContent='Image dimensions are too large to process safely (maximum 40 megapixels).';return;}
       $('width').value=''; $('height').value='';
       $('width').placeholder='Original: '+originalW+' px'; $('height').placeholder='Original: '+originalH+' px';
       $('file-meta').textContent=f.name+' · '+fmt(f.size)+' · '+originalW+' × '+originalH+' px';
@@ -38,6 +40,7 @@
       if(rawW&&!rawH)h=Math.max(1,Math.round(w*originalH/originalW));
       else if(rawH&&!rawW)w=Math.max(1,Math.round(h*originalW/originalH));
     }
+    if(w*h>20000000)throw Error('Output dimensions are too large for safe browser processing (maximum 20 megapixels). Reduce the width or height.');
     return {w,h};
   }
   async function prepare(){
