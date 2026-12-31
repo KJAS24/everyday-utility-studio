@@ -495,3 +495,16 @@ test('Personal Finance Planner remains within a mobile viewport', async ({page},
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
   expect(overflow).toBe(false);
 });
+
+test('Personal Finance Planner includes recurring monthly income in the current cash-flow summary', async ({page}) => {
+  const d=new Date();d.setMonth(d.getMonth()-1);
+  const startDate=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  await page.locator('#finance-type').selectOption('income');
+  await page.locator('#finance-name').fill('Salary');
+  await page.locator('#finance-amount').fill('80000');
+  await page.locator('#finance-date').fill(startDate);
+  await page.locator('#finance-repeat').selectOption('monthly');
+  await page.locator('#finance-record-form button[type="submit"]').click();
+  await expect(page.locator('#finance-income')).toContainText('₹80,000');
+  await expect(page.locator('#finance-record-list')).toContainText('monthly');
+});
