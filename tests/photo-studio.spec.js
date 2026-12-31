@@ -47,3 +47,29 @@ test('invalid size limit is reported without a download', async ({page}) => {
   await expect(page.locator('#message')).toContainText('between 5 and 20,000 KB');
   await expect(page.locator('#download')).toBeDisabled();
 });
+test('signature can be drawn, trimmed and downloaded', async ({page}) => {
+  const pad=page.locator('#signature-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const box=await pad.boundingBox();
+  await page.mouse.move(box.x+box.width*.2,box.y+box.height*.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width*.45,box.y+box.height*.35,{steps:8});
+  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55,{steps:8});
+  await page.mouse.up();
+  await page.locator('#signature-prepare').click();
+  await expect(page.locator('#signature-preview')).toBeVisible();
+  await expect(page.locator('#signature-download')).toBeEnabled();
+  await expect(page.locator('#signature-dims')).toHaveText('600 × 200 px');
+});
+test('signature studio rejects an empty pad', async ({page}) => {
+  await page.locator('#signature-prepare').click();
+  await expect(page.locator('#signature-message')).toContainText('Draw or import a signature first');
+  await expect(page.locator('#signature-download')).toBeDisabled();
+});
+test('signature clear resets the drawing pad', async ({page}) => {
+  const pad=page.locator('#signature-pad'); await pad.scrollIntoViewIfNeeded(); const box=await pad.boundingBox();
+  await page.mouse.move(box.x+40,box.y+40);await page.mouse.down();await page.mouse.move(box.x+100,box.y+80);await page.mouse.up();
+  await page.locator('#signature-clear').click();
+  await page.locator('#signature-prepare').click();
+  await expect(page.locator('#signature-message')).toContainText('Draw or import a signature first');
+});
