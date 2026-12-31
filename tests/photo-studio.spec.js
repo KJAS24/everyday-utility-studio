@@ -8,7 +8,20 @@ async function pngFixture(page, width=1200, height=800) {
   },{width,height});
   return {name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')};
 }
-test.beforeEach(async ({page}) => { await page.goto('/'); });
+test.beforeEach(async ({page}, testInfo) => {
+  await page.goto('/');
+  const title=testInfo.title.toLowerCase();
+  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history')) return;
+  const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
+    title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
+    title.includes('application') || title.includes('europe') || title.includes('european') ||
+    title.includes('visa') || title.includes('asean') || title.includes('australia') ||
+    title.includes('disclaimer') ? 'application-guide' : 'photo-resizer';
+  await page.locator('.tool-tile').evaluateAll((tiles,id) => {
+    const tile=tiles.find(el=>el.getAttribute('href')==='#'+id);
+    tile?.click();
+  },target);
+});
 test('tool launcher uses four styled interactive square cards', async ({page}) => {
   const tiles=page.locator('.tool-launcher .tool-tile');
   await expect(tiles).toHaveCount(4);
@@ -46,6 +59,23 @@ test('European visa catalogue covers country-specific dimensions and exceptions'
     await page.locator('#application-profile').selectOption(value);
     await expect(page.locator('#application-details')).toContainText(expected);
   }
+});
+test('selecting every listed application renders its matching country or authority details', async ({page}) => {
+  const select=page.locator('#application-profile');
+  const options=await select.locator('option').evaluateAll(os=>os.map(o=>o.value).filter(Boolean));
+  for(const value of options){await select.selectOption(value);await expect(page.locator('#application-details')).toBeVisible();await expect(page.locator('#application-details')).not.toContainText('Select an application to view its requirements.');await expect(page.locator('#application-details h2')).not.toBeEmpty();await expect(page.locator('#application-details a')).toContainText('official instructions');}
+});
+test('dimension labels update when user switches between pixels and physical units', async ({page}) => {
+  const widthLabel=page.locator('#width-unit-label');
+  const heightLabel=page.locator('#height-unit-label');
+  await expect(widthLabel).toContainText('pixels');
+  await expect(heightLabel).toContainText('pixels');
+  await page.locator('#dimension-unit').selectOption('mm');
+  await expect(widthLabel).toContainText('millimetres');
+  await expect(heightLabel).toContainText('millimetres');
+  await page.locator('#dimension-unit').selectOption('in');
+  await expect(widthLabel).toContainText('inches');
+  await expect(heightLabel).toContainText('inches');
 });
 test('application guide shows source-backed UPSC requirements', async ({page}) => {
   await expect(page.locator('#application-details')).toContainText('20 KB');
@@ -120,8 +150,8 @@ test('signature can be drawn, trimmed and downloaded', async ({page}) => {
   const box=await pad.boundingBox();
   await page.mouse.move(box.x+box.width*.2,box.y+box.height*.5);
   await page.mouse.down();
-  await page.mouse.move(box.x+box.width*.45,box.y+box.height*.35,{steps:8});
-  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55,{steps:8});
+  await page.mouse.move(box.x+box.width*.45,box.y+box.height*.35,{steps:20});
+  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55,{steps:20});
   await page.mouse.up();
   await page.locator('#signature-prepare').click();
   await expect(page.locator('#signature-preview')).toBeVisible();
@@ -144,6 +174,7 @@ test('signature clear resets the drawing pad', async ({page}) => {
 test('mobile layout fits viewport and signature canvas remains touch-ready', async ({page}, testInfo) => {
   test.skip(testInfo.project.name !== 'Mobile Chrome');
   await page.goto('/');
+  await page.locator('.tool-tile.tile-signature').click();
   const layout = await page.evaluate(() => {
     const pad = document.querySelector('#signature-pad');
     const panel = document.querySelector('#signature-studio .signature-grid');
@@ -304,4 +335,21 @@ test('PDF raster compression requires informed consent and reports actual size',
   const statusText=await page.locator('#pdf-compress-status').innerText();
   if(statusText.includes('not downloaded because it is not smaller')) await expect(page.locator('#pdf-compress-status')).toContainText('Try a lower resolution');
   else await expect(page.locator('#pdf-compress-status')).toContainText('Download started');
+});
+
+test('tool tiles open focused views and Back returns home', async ({page}) => {
+  await page.locator('.tool-tile.tile-photo').click();
+  await expect(page.locator('#photo-resizer')).toBeVisible();
+  await expect(page.locator('#signature-studio')).toBeHidden();
+  await expect(page.locator('#workspace-back')).toBeVisible();
+  await page.locator('#workspace-back').click();
+  await expect(page.locator('.tool-hub')).toBeVisible();
+  await expect(page.locator('#photo-resizer')).toBeHidden();
+});
+test('browser history back returns from a tool view to the tile launcher', async ({page}) => {
+  await page.locator('.tool-tile.tile-pdf').click();
+  await expect(page.locator('#pdf-studio')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.tool-hub')).toBeVisible();
+  await expect(page.locator('#pdf-studio')).toBeHidden();
 });
