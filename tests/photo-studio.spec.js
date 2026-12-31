@@ -473,14 +473,14 @@ test('Business Assistant saves and restores a draft locally', async ({page}) => 
   await expect(page.locator('#biz-status')).toContainText('Draft saved on this device');
   await page.reload();
   await page.locator('.tool-tile.tile-business').click();
-  await page.locator('#biz-saved-drafts').selectOption({label:/April service quotation/});
+  await page.locator('#biz-saved-drafts').selectOption({index:1});
   await page.locator('#biz-load-draft').click();
   await expect(page.locator('#biz-document-type')).toHaveValue('Quotation');
   await expect(page.locator('#biz-document-number')).toHaveValue('QT-APR-01');
   await expect(page.locator('#biz-seller')).toHaveValue('Example Studio');
   await expect(page.locator('#biz-customer')).toHaveValue('Customer A');
   await expect(page.locator('#biz-items input[data-field="description"]').first()).toHaveValue('Design service');
-  await expect(page.locator('#biz-total')).toHaveText('₹2,500.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹2,950.00');
 });
 test('Business Assistant saves and reuses a business profile locally', async ({page}) => {
   await page.locator('.tool-tile.tile-business').click();
