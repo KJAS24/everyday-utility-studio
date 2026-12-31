@@ -23,13 +23,15 @@ test.beforeEach(async ({page}, testInfo) => {
     tile?.click();
   },target);
 });
-test('tool launcher uses five styled interactive square cards', async ({page}) => {
+test('tool launcher uses six styled interactive square cards', async ({page}) => {
   const tiles=page.locator('.tool-launcher .tool-tile');
-  await expect(tiles).toHaveCount(5);
+  await expect(tiles).toHaveCount(6);
   await expect(tiles.nth(0)).toHaveAttribute('href','#application-guide');
   await expect(tiles.nth(1)).toHaveAttribute('href','#photo-resizer');
   await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
   await expect(tiles.nth(3)).toHaveAttribute('href','#pdf-studio');
+  await expect(tiles.nth(4)).toHaveAttribute('href','#business-assistant');
+  await expect(tiles.nth(5)).toHaveAttribute('href','#finance-planner');
   await expect(page.locator('.tool-hub')).toBeVisible();
   const radius=await tiles.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
   expect(radius).not.toBe('0px');
