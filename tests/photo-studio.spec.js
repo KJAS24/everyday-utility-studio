@@ -403,7 +403,7 @@ test('Business Assistant supports mixed GST rates and HSN/SAC details', async ({
   await page.locator('#biz-items input[data-field="description"]').first().fill('Consulting');
   await page.locator('#biz-items input[data-field="hsn"]').first().fill('9983');
   await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
-  await page.locator('#biz-items select[data-field="gst"]').first().selectOption('18');
+  await page.locator('#biz-items input[data-field="gst"]').first().fill('18');
   await page.locator('#biz-add-item').click();
   const second=page.locator('#biz-items .business-item').nth(1);
   await second.locator('[data-field="description"]').fill('Printed material');
