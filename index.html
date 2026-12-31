@@ -93,7 +93,7 @@
     </div>
     <div class="finance-summary-grid">
       <article class="panel"><h3>Asset allocation</h3><div id="finance-allocation" class="finance-allocation"><p class="muted">Add investments and properties to see your allocation.</p></div></article>
-      <article class="panel"><h3>Portfolio performance</h3><div class="finance-performance-grid"><div><span>Invested amount</span><strong id="finance-invested-total">₹0</strong></div><div><span>Current value</span><strong id="finance-current-total">₹0</strong></div><div><span>Unrealised gain / loss</span><strong id="finance-gain-total">₹0</strong></div><div><span>Absolute return</span><strong id="finance-return-total">—</strong></div></div><p class="note">Portfolio return shown here is absolute return on entered holdings, not XIRR. Add dated cash flows in a future version for a reliable XIRR calculation.</p></article>
+      <article class="panel"><h3>Portfolio performance</h3><div class="finance-performance-grid"><div><span>Invested amount</span><strong id="finance-invested-total">₹0</strong></div><div><span>Current value</span><strong id="finance-current-total">₹0</strong></div><div><span>Unrealised gain / loss</span><strong id="finance-gain-total">₹0</strong></div><div><span>Absolute return</span><strong id="finance-return-total">—</strong></div></div><p class="note">Summary valuation only. Use CAMS, MFCentral or your broker for detailed transactions and investment performance.</p></article>
     </div>
     <div class="finance-summary-grid">
       <article class="panel"><h3>Income and expense summary</h3><div id="finance-breakdown" class="finance-breakdown"><p class="muted">Add income and expenses to see your breakdown.</p></div></article>
@@ -149,7 +149,7 @@
       <div class="field"><label for="goal-notes">Notes</label><input id="goal-notes" maxlength="240"></div>
     </div><button class="button" type="submit">+ Add goal</button><span id="finance-goal-status" class="finance-inline-status" role="status"></span></form></div>
     <div id="finance-goal-list" class="finance-goal-grid"><p class="muted">No financial goals entered yet.</p></div>
-    <div class="panel finance-simulator"><h3>Wealth projection calculator</h3><p class="muted">Change the assumptions to compare possible outcomes. This is not a market forecast.</p><div class="finance-form-grid">
+    <div class="panel finance-simulator" id="finance-simulator"><h3>Wealth projection calculator</h3><p class="muted">Change the assumptions to compare possible outcomes. This is not a market forecast.</p><div class="finance-form-grid">
       <div class="field"><label for="finance-start">Starting portfolio (₹)</label><input id="finance-start" type="number" min="0" value="0"></div>
       <div class="field"><label for="finance-monthly">Monthly contribution (₹)</label><input id="finance-monthly" type="number" min="0" value="25000"></div>
       <div class="field"><label for="finance-return">Assumed annual return (%)</label><input id="finance-return" type="number" min="-30" max="30" step="0.1" value="8"></div>
