@@ -9,6 +9,28 @@ async function pngFixture(page, width=1200, height=800) {
   return {name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')};
 }
 test.beforeEach(async ({page}) => { await page.goto('/'); });
+test('application guide shows source-backed UPSC requirements', async ({page}) => {
+  await expect(page.locator('#application-details')).toContainText('20 KB');
+  await expect(page.locator('#application-details')).toContainText('300 KB');
+  await expect(page.locator('#application-details a')).toHaveAttribute('href', /upsconline\.gov\.in/);
+  await page.locator('#application-profile').selectOption('ssc-cgl-2026');
+  await expect(page.locator('#application-details')).toContainText('Live photo captured');
+  await expect(page.locator('#application-details')).toContainText('10–20 KB');
+});
+test('visa profiles distinguish digital upload from printed photo requirements', async ({page}) => {
+  await page.locator('#application-profile').selectOption('us-ds160');
+  await expect(page.locator('#application-details')).toContainText('600 × 600 px');
+  await expect(page.locator('#application-details')).toContainText('240 KB');
+  await page.locator('#application-profile').selectOption('canada-trv');
+  await expect(page.locator('#application-details')).toContainText('printed photo');
+});
+test('custom physical dimensions convert to pixels at selected PPI', async ({page}) => {
+  await page.locator('#file').setInputFiles(await pngFixture(page));
+  await page.locator('#dimension-unit').selectOption('mm');
+  await page.locator('#width').fill('51'); await page.locator('#height').fill('51');
+  await page.locator('#dpi').fill('300'); await page.locator('#process').click();
+  await expect(page.locator('#dims')).toHaveText('602 × 602 px');
+});
 test('one entered dimension preserves original aspect ratio', async ({page}) => {
   await page.locator('#file').setInputFiles(await pngFixture(page));
   await expect(page.locator('#process')).toBeEnabled();
@@ -99,4 +121,34 @@ test('mobile layout fits viewport and signature canvas remains touch-ready', asy
   expect(layout.padWidth).toBeGreaterThan(250);
   expect(layout.touchAction).toBe('none');
   expect(layout.columns.trim().split(/\\s+/)).toHaveLength(1);
+});
+
+test('document preparation disclaimer is visible and non-certifying', async ({page}) => {
+  await expect(page.locator('#document-disclaimer')).toContainText('does not guarantee acceptance');
+  await expect(page.locator('#document-disclaimer')).toContainText('not affiliated');
+  await expect(page.locator('#document-disclaimer')).toContainText('processed locally');
+});
+
+test('changing photo output settings invalidates the previous download', async ({page}) => {
+  await page.locator('#file').setInputFiles(await pngFixture(page));
+  await page.locator('#process').click();
+  await expect(page.locator('#download')).toBeEnabled();
+  await page.locator('#format').selectOption('image/jpeg');
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#preview')).toBeHidden();
+});
+
+test('changing signature output settings invalidates the previous download', async ({page}) => {
+  const pad=page.locator('#signature-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const box=await pad.boundingBox();
+  await page.mouse.move(box.x+box.width*.2,box.y+box.height*.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.4,{steps:8});
+  await page.mouse.up();
+  await page.locator('#signature-prepare').click();
+  await expect(page.locator('#signature-download')).toBeEnabled();
+  await page.locator('#signature-width').fill('700');
+  await expect(page.locator('#signature-download')).toBeDisabled();
+  await expect(page.locator('#signature-preview')).toBeHidden();
 });

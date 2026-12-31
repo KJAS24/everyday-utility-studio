@@ -34,8 +34,11 @@
   }
   function dimensions(){
     const rawW=$('width').value.trim(),rawH=$('height').value.trim();
-    let w=rawW?Number(rawW):originalW, h=rawH?Number(rawH):originalH;
-    if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter whole-number dimensions between 1 and 12,000 pixels.');
+    const unit=$('dimension-unit').value, dpi=Number($('dpi').value);
+    if(unit!=='px'&&(!Number.isFinite(dpi)||dpi<72||dpi>1200))throw Error('Print resolution must be between 72 and 1,200 PPI.');
+    const factor=unit==='mm'?dpi/25.4:unit==='in'?dpi:1;
+    let w=rawW?Math.round(Number(rawW)*factor):originalW, h=rawH?Math.round(Number(rawH)*factor):originalH;
+    if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter valid dimensions. Converted output must be between 1 and 12,000 pixels per side.');
     if($('ratio').checked){
       if(rawW&&!rawH)h=Math.max(1,Math.round(w*originalH/originalW));
       else if(rawH&&!rawW)w=Math.max(1,Math.round(h*originalW/originalH));
@@ -85,8 +88,8 @@
       if(type==='image/png'&&hasLimit){msg.className='notice warn';msg.textContent='PNG is lossless, so the requested maximum size cannot be enforced here. Try JPG or WebP if the application accepts it.';}
       else if(hasLimit&&blob.size>max*1024){msg.className='notice warn';msg.textContent='The image remains larger than your requested limit, even after reducing dimensions. Try a smaller starting size or a higher limit.';}
       else if(resized){msg.textContent='Dimensions were reduced to fit the requested file-size limit. Review the image carefully before submitting.';}
-      else if(hasLimit){msg.textContent='Prepared below your requested maximum file size. Check the official application requirements before submitting.';}
-      else{msg.textContent='Prepared locally. Check the official application instructions before submitting.';}
+      else if(hasLimit){msg.textContent='Prepared below your requested maximum file size. Preparation is not certification or a guarantee of acceptance; verify the latest official requirements before submitting.';}
+      else{msg.textContent='Prepared locally. This is not certification or a guarantee of acceptance; verify the latest official instructions before submitting.';}
       downloadBtn.disabled=false;
     }catch(e){
       const msg=$('message');msg.hidden=false;msg.className='notice warn';msg.textContent=e.message||'Something went wrong while preparing the image.';
@@ -95,6 +98,13 @@
       processBtn.disabled=!file;processBtn.textContent='Prepare image →';
     }
   }
+  const unitSelect=$('dimension-unit'),dpiInput=$('dpi');
+  function updateDimensionLabels(){const suffix=unitSelect.value==='px'?'px':unitSelect.value;document.querySelector('label[for="width"]').textContent='Width ('+suffix+')';document.querySelector('label[for="height"]').textContent='Height ('+suffix+')';dpiInput.disabled=unitSelect.value==='px';}
+  unitSelect.addEventListener('change',updateDimensionLabels);updateDimensionLabels();
+  ['width','height','ratio','dimension-unit','dpi','maxkb','format'].forEach(id=>{
+    const el=$(id),event=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
+    el.addEventListener(event,()=>{if(blob)clearResult();});
+  });
   processBtn.addEventListener('click',prepare);
   downloadBtn.addEventListener('click',()=>{
     if(!blob||!resultUrl)return;
