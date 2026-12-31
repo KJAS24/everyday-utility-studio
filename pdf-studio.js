@@ -124,5 +124,47 @@
     }catch(err){status('pdf-opt-status',err.message||'Could not re-save this PDF.',true);}
     finally{busy('pdf-opt-run',false);}
   });
+
+  const compressFileInput=$('pdf-compress-file'),compressCheck=$('pdf-compress-confirm'),compressRun=$('pdf-compress-run');
+  if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  compressFileInput.addEventListener('change',async e=>{
+    const f=e.target.files[0]||null;$('pdf-compress-meta').textContent=f?f.name+' · '+fmt(f.size):'No PDF selected.';
+    compressRun.disabled=!f||!compressCheck.checked;hide('pdf-compress-status');e.target.value='';
+    window.compressSource=f;
+    if(f){try{const d=await loadPdf(f);$('pdf-compress-meta').textContent=f.name+' · '+d.getPageCount()+' pages · '+fmt(f.size);if(d.getPageCount()>100)throw Error('Raster compression is limited to 100 pages to protect device memory.');}
+      catch(err){window.compressSource=null;compressRun.disabled=true;status('pdf-compress-status',err.message,true);}}
+  });
+  compressCheck.addEventListener('change',()=>{compressRun.disabled=!window.compressSource||!compressCheck.checked;});
+  compressRun.addEventListener('click',async()=>{
+    busy('pdf-compress-run',true,'Compressing…');hide('pdf-compress-status');let source=null;
+    try{
+      if(!window.pdfjsLib)throw Error('The PDF rendering library could not be loaded. Check your connection and reload.');
+      if(!window.compressSource)throw Error('Choose a PDF first.');
+      if(!compressCheck.checked)throw Error('Confirm that you understand the document changes before compressing.');
+      if(window.compressSource.size>MAX_FILE)throw Error('Choose a PDF no larger than 25 MB.');
+      const bytes=new Uint8Array(await window.compressSource.arrayBuffer());
+      source=await pdfjsLib.getDocument({data:bytes}).promise;
+      if(source.numPages>100)throw Error('Raster compression is limited to 100 pages.');
+      const out=await PDF().PDFDocument.create(),dpi=Number($('pdf-compress-dpi').value),quality=Number($('pdf-compress-quality').value);
+      let totalPixels=0;
+      for(let n=1;n<=source.numPages;n++){
+        const page=await source.getPage(n),base=page.getViewport({scale:1}),viewport=page.getViewport({scale:dpi/72});
+        const pixels=Math.ceil(viewport.width)*Math.ceil(viewport.height);totalPixels+=pixels;
+        if(pixels>16000000||totalPixels>60000000)throw Error('This document exceeds the raster safety limit (16 megapixels per page; 60 megapixels total). Choose a lower resolution or fewer pages.');
+        const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+        const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas processing is unavailable.');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        await page.render({canvasContext:ctx,viewport}).promise;
+        const jpg=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Could not encode rendered PDF page.')),'image/jpeg',quality));
+        const image=await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+        const outPage=out.addPage([base.width,base.height]);outPage.drawImage(image,{x:0,y:0,width:base.width,height:base.height});
+        canvas.width=0;canvas.height=0;page.cleanup();
+      }
+      const result=await out.save(),outSize=download(result,(window.compressSource.name.replace(/\.pdf$/i,'')||'document')+'-compressed.pdf');
+      const diff=outSize-window.compressSource.size,comparison=diff<0?'reduced by '+fmt(-diff):diff>0?'increased by '+fmt(diff):'unchanged';
+      status('pdf-compress-status','Created '+source.numPages+' rasterised pages at '+dpi+' DPI. Original: '+fmt(window.compressSource.size)+' · Output: '+fmt(outSize)+' · Size '+comparison+'. Review every page: searchable text, form fields, links, bookmarks, vector details and accessibility may not be retained.');
+    }catch(err){status('pdf-compress-status',err.message||'Could not compress this PDF.',true);}
+    finally{if(source)await source.destroy();busy('pdf-compress-run',false);compressRun.disabled=!window.compressSource||!compressCheck.checked;}
+  });
   if(!window.PDFLib){document.querySelectorAll('.pdf-workspace button').forEach(b=>b.disabled=true);document.querySelector('.pdf-workspace .note').textContent='PDF library could not be loaded. Check your connection and reload; your files remain on your device.';}
 })();
