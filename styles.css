@@ -142,3 +142,41 @@
 .tool-category-tools{align-content:start;grid-auto-rows:minmax(190px,auto)}
 .tool-category-tools .tool-tile{height:auto;min-height:190px;max-height:260px}
 @media(max-width:560px){.tool-category-tools{grid-auto-rows:minmax(175px,auto)}.tool-category-tools .tool-tile{min-height:175px;max-height:240px}}
+
+/* Finance Planner: compact wealth dashboard and guided quick-entry */
+.finance-workspace .finance-nav{position:sticky;top:0;z-index:20;padding:9px 10px;margin:12px 0 18px;background:rgba(248,251,250,.96);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 18px rgba(24,50,55,.06)}
+.finance-workspace .finance-section{scroll-margin-top:86px}
+.finance-workspace #finance-overview{margin-top:10px}
+.finance-workspace .finance-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.finance-workspace .finance-metric{padding:13px 14px;border-radius:12px;gap:4px}
+.finance-workspace .finance-metric strong{font-size:clamp(17px,1.7vw,22px)}
+.finance-workspace .finance-summary-grid{gap:12px;margin-top:12px}
+.finance-workspace .finance-summary-grid .panel{padding:16px}
+.finance-workspace .finance-chart-grid{grid-template-columns:1.05fr .95fr}
+.finance-donut-layout{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1fr);align-items:center;gap:15px;min-height:180px}
+.finance-donut{position:relative;display:grid;place-items:center;width:min(100%,180px);aspect-ratio:1;border-radius:50%;margin:auto}
+.finance-donut svg{width:100%;height:100%;overflow:visible}
+.finance-donut>strong{position:absolute;max-width:75%;font-size:13px;text-align:center;overflow-wrap:anywhere}
+.finance-donut>span{position:absolute;color:var(--muted);font-size:12px}
+.finance-donut-layout .finance-allocation{gap:8px}
+.finance-donut-layout .finance-allocation-row{grid-template-columns:9px minmax(0,1fr);gap:8px;align-items:center}
+.finance-donut-layout .finance-allocation-row>div{min-width:0}
+.finance-chart-swatch{width:8px;height:8px;border-radius:3px}
+.finance-cashflow-chart{display:grid;gap:18px;padding:15px 0 5px}
+.finance-cashflow-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:12px}
+.finance-cashflow-track{height:13px;border-radius:99px;background:#edf1ef;overflow:hidden}
+.finance-cashflow-track i{display:block;height:100%;border-radius:inherit;min-width:2px}
+.finance-cashflow-row strong{font-size:12px;font-variant-numeric:tabular-nums}
+.finance-cashflow-totals{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px}
+.finance-cashflow-totals>div{display:grid;gap:3px}
+.finance-cashflow-totals span{font-size:11px;color:var(--muted)}
+.finance-cashflow-totals strong{font-size:16px}
+.finance-quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 13px}
+.finance-quick-actions a{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #d9e7e2;border-radius:9px;background:#f7fbf9;color:#245f55;text-decoration:none;font-size:12px;font-weight:750}
+.finance-quick-actions a:hover{background:#eaf5f0;border-color:#a9cfc0}
+.finance-workspace .finance-section-heading{margin-bottom:10px}
+.finance-workspace .finance-entry-panel,.finance-workspace .finance-ledger-panel{margin-top:10px}
+.finance-workspace .finance-entry-panel{padding:16px}
+.finance-workspace .finance-section:not(#finance-overview){padding-top:8px}
+@media(max-width:850px){.finance-workspace .finance-chart-grid{grid-template-columns:1fr}.finance-donut-layout{grid-template-columns:minmax(120px,.65fr) minmax(0,1fr)}}
+@media(max-width:560px){.finance-workspace .finance-nav{top:0;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}.finance-workspace .finance-nav a{flex:none}.finance-workspace .finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-workspace .finance-metric{padding:11px}.finance-donut-layout{grid-template-columns:1fr 1.2fr;gap:8px}.finance-donut{width:100%}.finance-cashflow-row{grid-template-columns:54px minmax(0,1fr);gap:7px}.finance-cashflow-row strong{grid-column:2}.finance-quick-actions a{font-size:11px;padding:7px 9px}}
