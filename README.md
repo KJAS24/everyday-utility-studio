@@ -14,6 +14,9 @@ Photo resizing and compression, signature preparation, application-specific pres
 ## Local development
 Open `index.html` in a modern browser, or run `python3 -m http.server 4173` and visit http://localhost:4173.
 
+## Document preparation disclaimer
+The application guide and preparation tools are informational. They do not certify compliance or guarantee acceptance. Requirements may vary by authority, country, examination, visa category and notice date. The site is independent and is not affiliated with or endorsed by any government department, examination authority, embassy or immigration agency. Users must verify current official instructions before submission.
+
 ## Privacy
 No files are uploaded or retained by this application. Avoid adding analytics or error-reporting integrations that could capture file contents or metadata.
 
@@ -23,5 +26,8 @@ No files are uploaded or retained by this application. Avoid adding analytics or
 - Imported signature image: maximum 10 MB and 20 megapixels after browser decode.
 - These limits reduce the risk of excessive browser memory use; device capabilities still vary.
 
-## India application guide\nThe initial guide includes source-linked UPSC online-application FAQ, SSC CGL 2026 and SSC Selection Post Phase XIV 2026 requirements. Profiles are tied to their specific authority/examination and notice year. Requirements are informational; applicants must confirm the latest notice and portal instructions before submission.\n\n## Release status
+## India application guide
+The initial guide includes source-linked UPSC online-application FAQ, SSC CGL 2026 and SSC Selection Post Phase XIV 2026 requirements. Profiles are tied to their specific authority/examination and notice year. Requirements are informational; applicants must confirm the latest notice and portal instructions before submission.
+
+## Release status
 Photo resizing/compression and signature preparation are covered by automated desktop and mobile-emulation tests. The India and visa application guide is informational and source-linked; automatic preset application/validation and PDF tools are not yet implemented. The photo tool accepts user-defined dimensions in pixels, millimetres or inches, converting physical dimensions using a selected PPI value. This is a pixel conversion, not a guarantee of print quality or application acceptance. Mobile emulation is not a substitute for physical-device testing.
