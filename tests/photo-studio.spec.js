@@ -73,3 +73,23 @@ test('signature clear resets the drawing pad', async ({page}) => {
   await page.locator('#signature-prepare').click();
   await expect(page.locator('#signature-message')).toContainText('Draw or import a signature first');
 });
+
+test('mobile layout fits viewport and signature canvas remains touch-ready', async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chrome');
+  await page.goto('/');
+  const layout = await page.evaluate(() => {
+    const pad = document.querySelector('#signature-pad');
+    const panel = document.querySelector('#signature-studio .signature-grid');
+    return {
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      padWidth: pad.getBoundingClientRect().width,
+      touchAction: getComputedStyle(pad).touchAction,
+      columns: getComputedStyle(panel).gridTemplateColumns
+    };
+  });
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport + 1);
+  expect(layout.padWidth).toBeGreaterThan(250);
+  expect(layout.touchAction).toBe('none');
+  expect(layout.columns.trim().split(/\\s+/)).toHaveLength(1);
+});
