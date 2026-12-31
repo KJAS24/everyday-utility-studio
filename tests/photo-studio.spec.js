@@ -72,10 +72,10 @@ test('dimension labels update when user switches between pixels and physical uni
   await expect(heightLabel).toContainText('pixels');
   await page.locator('#dimension-unit').selectOption('mm');
   await expect(widthLabel).toContainText('millimetres');
-  await expect(heightLabel).toContainText('mm');
+  await expect(heightLabel).toContainText('millimetres');
   await page.locator('#dimension-unit').selectOption('in');
   await expect(widthLabel).toContainText('inches');
-  await expect(heightLabel).toContainText('in');
+  await expect(heightLabel).toContainText('inches');
 });
 test('application guide shows source-backed UPSC requirements', async ({page}) => {
   await expect(page.locator('#application-details')).toContainText('20 KB');
