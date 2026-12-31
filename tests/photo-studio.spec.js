@@ -22,9 +22,9 @@ test.beforeEach(async ({page}, testInfo) => {
     tile?.click();
   },target);
 });
-test('tool launcher uses four styled interactive square cards', async ({page}) => {
+test('tool launcher uses five styled interactive square cards', async ({page}) => {
   const tiles=page.locator('.tool-launcher .tool-tile');
-  await expect(tiles).toHaveCount(4);
+  await expect(tiles).toHaveCount(5);
   await expect(tiles.nth(0)).toHaveAttribute('href','#application-guide');
   await expect(tiles.nth(1)).toHaveAttribute('href','#photo-resizer');
   await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
@@ -382,7 +382,7 @@ test('Business Assistant supports adding and removing line items', async ({page}
   await page.locator('.tool-tile.tile-business').click();
   await page.locator('#biz-add-item').click();
   await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
-  await page.locator('#biz-items .business-remove').last().click();
+  await page.locator('#biz-items .business-item').nth(1).locator('button[aria-label="Remove item"]').click();
   await expect(page.locator('#biz-items .business-item')).toHaveCount(1);
 });
 test('Business Assistant validates required parties and prevents invalid numbers', async ({page}) => {
