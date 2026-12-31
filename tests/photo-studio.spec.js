@@ -551,3 +551,26 @@ test('Business Assistant saves and reuses a business profile locally', async ({p
   await expect(page.locator('#biz-seller-gstin')).toHaveValue('27ABCDE1234F1Z5');
   await expect(page.locator('#biz-place')).toHaveValue('Maharashtra');
 });
+
+test('homepage groups document utilities, Business Assistant and Finance Planner into three workspaces', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('.tool-category')).toHaveCount(1);
+  await expect(page.locator('.tool-category-documents .tool-tile')).toHaveCount(4);
+  await expect(page.locator('.tool-category-feature.tile-business')).toBeVisible();
+  await expect(page.locator('.tool-category-feature.tile-finance')).toBeVisible();
+  await expect(page.locator('#documents-category-title')).toHaveText('Documents, Photos & PDF Studio');
+});
+test('Finance Planner internal navigation stays inside the planner and supports browser history', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await expect(page.locator('#finance-planner')).toBeVisible();
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
+  await expect(page).toHaveURL(/#finance-records$/);
+  await expect(page.locator('#finance-planner')).toBeVisible();
+  await expect(page.locator('#finance-records')).toBeInViewport();
+  await page.locator('.finance-nav a[href="#finance-simulator"]').click();
+  await expect(page).toHaveURL(/#finance-simulator$/);
+  await expect(page.locator('#finance-simulator')).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL(/#finance-records$/);
+  await expect(page.locator('#finance-planner')).toBeVisible();
+});
