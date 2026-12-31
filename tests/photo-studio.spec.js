@@ -384,7 +384,26 @@ test('Business Assistant supports adding and removing line items', async ({page}
   await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
   await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
   await expect(page.locator('#biz-items .business-remove')).toHaveCount(2);
-  await page.locator('#biz-items .business-remove').nth(1).click();
+  const removeButton = page.locator('#biz-items .business-remove').nth(1);
+  await removeButton.scrollIntoViewIfNeeded();
+  const removeDebug = await removeButton.evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    return {
+      viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      scroll: { x: window.scrollX, y: window.scrollY },
+      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden',
+      style: { display: style.display, visibility: style.visibility, pointerEvents: style.pointerEvents, position: style.position, zIndex: style.zIndex },
+      hitTarget: hit ? { tag: hit.tagName, id: hit.id, className: String(hit.className), ariaLabel: hit.getAttribute('aria-label') } : null,
+      parent: button.parentElement ? { className: button.parentElement.className, rect: (() => { const r = button.parentElement.getBoundingClientRect(); return { x:r.x, y:r.y, width:r.width, height:r.height }; })() } : null
+    };
+  });
+  console.log('[business-remove-mobile-diagnostic]', JSON.stringify(removeDebug));
+  await removeButton.click();
   await expect(page.locator('#biz-items .business-item')).toHaveCount(1);
 });
 test('Business Assistant validates required parties and prevents invalid numbers', async ({page}) => {
