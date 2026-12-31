@@ -459,3 +459,44 @@ test('Business Assistant supports no-GST treatment without adding tax', async ({
   await expect(page.locator('#biz-sgst-row')).toBeHidden();
   await expect(page.locator('#biz-igst-row')).toBeHidden();
 });
+
+test('Business Assistant saves and restores a draft locally', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-draft-name').fill('April service quotation');
+  await page.locator('#biz-document-type').selectOption('Quotation');
+  await page.locator('#biz-document-number').fill('QT-APR-01');
+  await page.locator('#biz-seller').fill('Example Studio');
+  await page.locator('#biz-customer').fill('Customer A');
+  await page.locator('#biz-items input[data-field="description"]').first().fill('Design service');
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('2500');
+  await page.locator('#biz-save-draft').click();
+  await expect(page.locator('#biz-status')).toContainText('Draft saved on this device');
+  await page.reload();
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-saved-drafts').selectOption({label:/April service quotation/});
+  await page.locator('#biz-load-draft').click();
+  await expect(page.locator('#biz-document-type')).toHaveValue('Quotation');
+  await expect(page.locator('#biz-document-number')).toHaveValue('QT-APR-01');
+  await expect(page.locator('#biz-seller')).toHaveValue('Example Studio');
+  await expect(page.locator('#biz-customer')).toHaveValue('Customer A');
+  await expect(page.locator('#biz-items input[data-field="description"]').first()).toHaveValue('Design service');
+  await expect(page.locator('#biz-total')).toHaveText('₹2,500.00');
+});
+test('Business Assistant saves and reuses a business profile locally', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-seller').fill('Example Studio Pvt Ltd');
+  await page.locator('#biz-seller-address').fill('Pune, Maharashtra');
+  await page.locator('#biz-seller-gstin').fill('27ABCDE1234F1Z5');
+  await page.locator('#biz-place').fill('Maharashtra');
+  await page.locator('#biz-profile-save').click();
+  await expect(page.locator('#biz-status')).toContainText('Business profile saved locally');
+  await page.locator('#biz-seller').fill('');
+  await page.locator('#biz-seller-address').fill('');
+  await page.locator('#biz-seller-gstin').fill('');
+  await page.locator('#biz-place').fill('');
+  await page.locator('#biz-profile-apply').click();
+  await expect(page.locator('#biz-seller')).toHaveValue('Example Studio Pvt Ltd');
+  await expect(page.locator('#biz-seller-address')).toHaveValue('Pune, Maharashtra');
+  await expect(page.locator('#biz-seller-gstin')).toHaveValue('27ABCDE1234F1Z5');
+  await expect(page.locator('#biz-place')).toHaveValue('Maharashtra');
+});
