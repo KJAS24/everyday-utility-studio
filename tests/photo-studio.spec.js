@@ -8,7 +8,20 @@ async function pngFixture(page, width=1200, height=800) {
   },{width,height});
   return {name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')};
 }
-test.beforeEach(async ({page}) => { await page.goto('/'); });
+test.beforeEach(async ({page}, testInfo) => {
+  await page.goto('/');
+  const title=testInfo.title.toLowerCase();
+  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history')) return;
+  const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf' :
+    title.includes('signature') || title.includes('mobile layout') ? 'signature' :
+    title.includes('application') || title.includes('europe') || title.includes('european') ||
+    title.includes('visa') || title.includes('dimension labels') || title.includes('asean') ||
+    title.includes('australia') || title.includes('disclaimer') ? 'application-guide' : 'photo';
+  await page.locator('.tool-tile').evaluateAll((tiles,id) => {
+    const tile=tiles.find(el=>el.getAttribute('href')==='#'+id);
+    tile?.click();
+  },target);
+});
 test('tool launcher uses four styled interactive square cards', async ({page}) => {
   const tiles=page.locator('.tool-launcher .tool-tile');
   await expect(tiles).toHaveCount(4);
@@ -156,6 +169,7 @@ test('signature clear resets the drawing pad', async ({page}) => {
 test('mobile layout fits viewport and signature canvas remains touch-ready', async ({page}, testInfo) => {
   test.skip(testInfo.project.name !== 'Mobile Chrome');
   await page.goto('/');
+  await page.locator('.tool-tile.tile-signature').click();
   const layout = await page.evaluate(() => {
     const pad = document.querySelector('#signature-pad');
     const panel = document.querySelector('#signature-studio .signature-grid');
