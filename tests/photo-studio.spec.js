@@ -152,3 +152,34 @@ test('changing signature output settings invalidates the previous download', asy
   await expect(page.locator('#signature-download')).toBeDisabled();
   await expect(page.locator('#signature-preview')).toBeHidden();
 });
+
+test('Europe guidance avoids claiming one universal Schengen digital specification', async ({page}) => {
+  await page.locator('#application-profile').selectOption('schengen-general');
+  await expect(page.locator('#application-details')).toContainText('ICAO standards');
+  await expect(page.locator('#application-details')).toContainText('no single Schengen photo-upload preset');
+  await page.locator('#application-profile').selectOption('netherlands-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('35 × 45 mm');
+  await expect(page.locator('#application-details a')).toHaveAttribute('href', /netherlandsworldwide\.nl/);
+});
+
+test('ASEAN profiles display official requirements without invented upload limits', async ({page}) => {
+  const profiles = [
+    ['singapore-visa','400 × 514 pixels'],
+    ['malaysia-evisa','35 mm wide × 50 mm high'],
+    ['thailand-evisa','maximum 3 MB'],
+    ['vietnam-evisa','look straight ahead without glasses'],
+    ['myanmar-evisa','4.6 cm × 3.8 cm']
+  ];
+  for (const [id,expected] of profiles) {
+    await page.locator('#application-profile').selectOption(id);
+    await expect(page.locator('#application-details')).toContainText(expected);
+    await expect(page.locator('#application-details a')).toBeVisible();
+  }
+});
+
+test('Australia visa guidance warns against digitally altering evidence photos', async ({page}) => {
+  await page.locator('#application-profile').selectOption('australia-visa');
+  await expect(page.locator('#application-details')).toContainText('unaltered');
+  await expect(page.locator('#application-details')).toContainText('Do not use this Studio to resize');
+  await expect(page.locator('#application-details a')).toHaveAttribute('href', /immi\.homeaffairs\.gov\.au/);
+});
