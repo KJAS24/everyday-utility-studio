@@ -409,7 +409,30 @@ test('Business Assistant supports mixed GST rates and HSN/SAC details', async ({
   await second.locator('[data-field="rate"]').fill('500');
   await second.locator('[data-field="gst"]').fill('5');
   await expect(page.locator('#biz-tax-total')).toHaveText('₹205.00');
+  await expect(page.locator('#biz-preview-rows')).toContainText('₹1,000.00');
+  await expect(page.locator('#biz-preview-rows')).toContainText('₹180.00');
+  await expect(page.locator('#biz-preview-rows')).toContainText('₹1,180.00');
   await expect(page.locator('#biz-total')).toHaveText('₹1,705.00');
   await expect(page.locator('#biz-preview-rows')).toContainText('9983');
   await expect(page.locator('#biz-preview-rows')).toContainText('4901');
+});
+
+test('Business Assistant quotation preview uses quotation title and valid-until date', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-document-type').selectOption('Quotation');
+  await page.locator('#biz-document-number').fill('QT-2026-014');
+  await page.locator('#biz-due-date').fill('2027-01-15');
+  await expect(page.locator('#biz-preview-type')).toHaveText('QUOTATION');
+  await expect(page.locator('#biz-preview-number')).toHaveText('QT-2026-014');
+  await expect(page.locator('#biz-preview-due')).toContainText('Valid until: 2027-01-15');
+});
+test('Business Assistant supports no-GST treatment without adding tax', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('1250');
+  await page.locator('#biz-tax-mode').selectOption('none');
+  await expect(page.locator('#biz-tax-total')).toHaveText('₹0.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹1,250.00');
+  await expect(page.locator('#biz-cgst-row')).toBeHidden();
+  await expect(page.locator('#biz-sgst-row')).toBeHidden();
+  await expect(page.locator('#biz-igst-row')).toBeHidden();
 });
