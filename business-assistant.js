@@ -7,7 +7,7 @@
   const text = (id,value,fallback='') => { $(id).textContent=safe(value)||fallback; };
   const dateInput=$('biz-date');
   if(dateInput&&!dateInput.value)dateInput.value=new Date().toISOString().slice(0,10);
-  const taxOptions='<option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option>';
+  const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
   function addItem(description='',hsn='',quantity='1',unit='Nos',rate='0',gst='18'){
     const row=document.createElement('div');row.className='business-item';
     [['description','Description',description,'text'],['hsn','HSN / SAC',hsn,'text'],['quantity','Qty',quantity,'number'],['unit','Unit',unit,'text'],['rate','Rate ₹',rate,'number']].forEach(([key,label,value,type])=>{
@@ -20,25 +20,25 @@
       if(key==='unit')input.maxLength=12;
       wrap.append(lab,input);row.append(wrap);input.addEventListener('input',update);
     });
-    const taxWrap=document.createElement('div'),taxLabel=document.createElement('label'),taxSelect=document.createElement('select');
-    taxLabel.textContent='GST %';taxSelect.dataset.field='gst';taxSelect.innerHTML=taxOptions;taxSelect.value=gst;taxWrap.append(taxLabel,taxSelect);row.append(taxWrap);taxSelect.addEventListener('change',update);
+    const taxWrap=document.createElement('div'),taxLabel=document.createElement('label'),taxInput=document.createElement('input');
+    taxLabel.textContent='GST %';taxInput.type='number';taxInput.min='0';taxInput.max='100';taxInput.step='0.01';taxInput.dataset.field='gst';taxInput.value=gst;taxWrap.append(taxLabel,taxInput);row.append(taxWrap);taxInput.addEventListener('input',update);
     const remove=document.createElement('button');remove.type='button';remove.className='business-remove';remove.textContent='×';remove.setAttribute('aria-label','Remove item');remove.addEventListener('click',()=>{row.remove();update();});
     row.append(remove);items.append(row);update();
   }
   function readItems(){return [...items.querySelectorAll('.business-item')].map(row=>({description:safe(row.querySelector('[data-field="description"]').value),hsn:safe(row.querySelector('[data-field="hsn"]').value),quantity:Number(row.querySelector('[data-field="quantity"]').value),unit:safe(row.querySelector('[data-field="unit"]').value),rate:Number(row.querySelector('[data-field="rate"]').value),gst:Number(row.querySelector('[data-field="gst"]').value)}));}
   function update(){
-    const rows=readItems(),subtotal=rows.reduce((s,r)=>s+r.quantity*r.rate,0),discountPct=Number($('biz-discount').value),discount=subtotal*discountPct/100,taxable=subtotal-discount;
+    const rows=readItems(),subtotal=round2(rows.reduce((s,r)=>s+r.quantity*r.rate,0)),discountPct=Number($('biz-discount').value),discount=round2(subtotal*discountPct/100),taxable=round2(subtotal-discount);
     const mode=$('biz-tax-mode').value,ratio=subtotal>0?taxable/subtotal:1;
     let cgst=0,sgst=0,igst=0,tax=0;
     $('biz-preview-rows').replaceChildren();
     rows.forEach(r=>{
-      const base=r.quantity*r.rate*ratio,lineTax=mode==='none'?0:base*r.gst/100;
-      tax+=lineTax;if(mode==='intra'){cgst+=lineTax/2;sgst+=lineTax/2;}if(mode==='inter')igst+=lineTax;
+      const gross=round2(r.quantity*r.rate),base=round2(gross*ratio),lineTax=mode==='none'?0:round2(base*r.gst/100);
+      tax=round2(tax+lineTax);if(mode==='intra'){const half=round2(lineTax/2);cgst=round2(cgst+half);sgst=round2(sgst+lineTax-half);}if(mode==='inter')igst=round2(igst+lineTax);
       const tr=document.createElement('tr');
-      [r.description||'Item / service',r.hsn||'—',String(r.quantity)+' '+(r.unit||''),money(r.rate),r.gst+'%',money(r.quantity*r.rate+lineTax)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
+      [r.description||'Item / service',r.hsn||'—',String(r.quantity)+' '+(r.unit||''),money(r.rate),money(base),r.gst+'%',money(lineTax),money(base+lineTax)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
       $('biz-preview-rows').append(tr);
     });
-    if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Add an item or service';tr.append(td);$('biz-preview-rows').append(tr);}
+    if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Add an item or service';tr.append(td);$('biz-preview-rows').append(tr);}
     $('biz-subtotal').textContent=money(subtotal);$('biz-discount-total').textContent=money(discount);$('biz-taxable').textContent=money(taxable);$('biz-tax-total').textContent=money(tax);
     $('biz-cgst').textContent=money(cgst);$('biz-sgst').textContent=money(sgst);$('biz-igst').textContent=money(igst);$('biz-total').textContent=money(taxable+tax);
     $('biz-cgst-row').hidden=mode!=='intra';$('biz-sgst-row').hidden=mode!=='intra';$('biz-igst-row').hidden=mode!=='inter';
