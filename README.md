@@ -31,8 +31,8 @@ The guide includes source-linked India profiles, US/UK/Canada guidance, Schengen
 
 ## PDF Studio
 - Merge PDFs, reorder the input files, extract page ranges, rotate all pages, convert JPG/PNG/WebP images into PDFs, and re-save PDFs locally.
-- Optional raster compression renders each page to JPEG at a selected resolution and quality. It requires explicit acknowledgement because text search, selectable text, vectors, links, forms, bookmarks and accessibility information may be lost. The UI reports the actual before/after size and never guarantees a reduction.
-- Per-file input limit: 25 MB; combined multi-file limit: 60 MB; maximum 300 pages per PDF/output; decoded image limit: 40 megapixels.
+- Optional raster compression renders each page to JPEG at a selected resolution and quality. It requires explicit acknowledgement because text search, selectable text, vectors, links, forms, bookmarks and accessibility information may be lost. The UI reports actual before/after size and does not download an output that is not smaller.
+- Per-file input limit: 25 MB; combined multi-file limit: 60 MB; maximum 300 pages per PDF/output; each decoded image is limited to 40 megapixels, and image-to-PDF enforces a 60-megapixel combined decoded-image budget.
 - Password-protected and damaged PDFs may not open. Re-saving with pdf-lib is best-effort structural rewriting, not image recompression; the UI reports actual output size and does not promise a reduction.
 - PDF-Lib 1.17.1 and PDF.js 3.11.174 are loaded from jsDelivr; documents are processed in-browser and are not sent to the CDN or hosting service.
 
