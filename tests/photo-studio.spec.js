@@ -235,6 +235,6 @@ test('PDF re-save reports the actual size and does not promise compression', asy
 });
 test('PDF Studio enforces per-file size limit before parsing', async ({page}) => {
   await page.locator('#pdf-edit-file').setInputFiles({name:'large.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(26*1024*1024)});
-  await expect(page.locator('#pdf-edit-status')).toContainText('25 MB or smaller');
+  await expect(page.locator('#pdf-edit-status')).toContainText('no larger than 25 MB');
   await expect(page.locator('#pdf-extract-run')).toBeDisabled();
 });
