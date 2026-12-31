@@ -68,8 +68,8 @@ test('selecting every listed application renders its matching country or authori
 test('dimension labels update when user switches between pixels and physical units', async ({page}) => {
   const widthLabel=page.locator('#width-unit-label');
   const heightLabel=page.locator('#height-unit-label');
-  await expect(widthLabel).toContainText('px');
-  await expect(heightLabel).toContainText('px');
+  await expect(widthLabel).toContainText('pixels');
+  await expect(heightLabel).toContainText('pixels');
   await page.locator('#dimension-unit').selectOption('mm');
   await expect(widthLabel).toContainText('mm');
   await expect(heightLabel).toContainText('mm');
@@ -150,8 +150,8 @@ test('signature can be drawn, trimmed and downloaded', async ({page}) => {
   const box=await pad.boundingBox();
   await page.mouse.move(box.x+box.width*.2,box.y+box.height*.5);
   await page.mouse.down();
-  await page.mouse.move(box.x+box.width*.45,box.y+box.height*.35,{steps:8});
-  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55,{steps:8});
+  await page.mouse.move(box.x+box.width*.45,box.y+box.height*.35,{steps:20});
+  await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55,{steps:20});
   await page.mouse.up();
   await page.locator('#signature-prepare').click();
   await expect(page.locator('#signature-preview')).toBeVisible();
