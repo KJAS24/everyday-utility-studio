@@ -88,8 +88,8 @@
       if(type==='image/png'&&hasLimit){msg.className='notice warn';msg.textContent='PNG is lossless, so the requested maximum size cannot be enforced here. Try JPG or WebP if the application accepts it.';}
       else if(hasLimit&&blob.size>max*1024){msg.className='notice warn';msg.textContent='The image remains larger than your requested limit, even after reducing dimensions. Try a smaller starting size or a higher limit.';}
       else if(resized){msg.textContent='Dimensions were reduced to fit the requested file-size limit. Review the image carefully before submitting.';}
-      else if(hasLimit){msg.textContent='Prepared below your requested maximum file size. Check the official application requirements before submitting.';}
-      else{msg.textContent='Prepared locally. Check the official application instructions before submitting.';}
+      else if(hasLimit){msg.textContent='Prepared below your requested maximum file size. Preparation is not certification or a guarantee of acceptance; verify the latest official requirements before submitting.';}
+      else{msg.textContent='Prepared locally. This is not certification or a guarantee of acceptance; verify the latest official instructions before submitting.';}
       downloadBtn.disabled=false;
     }catch(e){
       const msg=$('message');msg.hidden=false;msg.className='notice warn';msg.textContent=e.message||'Something went wrong while preparing the image.';
