@@ -55,7 +55,10 @@ test('signature can be drawn, trimmed and downloaded', async ({page}) => {
   await page.mouse.move(box.x+box.width*.45,box.y+box.height*.35,{steps:8});
   await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55,{steps:8});
   await page.mouse.up();
+  const ink = await pad.evaluate(c => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>0)n++; return {width:c.width,height:c.height,nonTransparentPixels:n}; });
+  console.log('Signature canvas diagnostic:', JSON.stringify(ink));
   await page.locator('#signature-prepare').click();
+  console.log('Signature prepare message:', await page.locator('#signature-message').innerText());
   await expect(page.locator('#signature-preview')).toBeVisible();
   await expect(page.locator('#signature-download')).toBeEnabled();
   await expect(page.locator('#signature-dims')).toHaveText('600 × 200 px');
