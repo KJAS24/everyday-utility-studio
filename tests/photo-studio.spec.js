@@ -66,11 +66,16 @@ test('selecting every listed application renders its matching country or authori
   for(const value of options){await select.selectOption(value);await expect(page.locator('#application-details')).toBeVisible();await expect(page.locator('#application-details')).not.toContainText('Select an application to view its requirements.');await expect(page.locator('#application-details h2')).not.toBeEmpty();await expect(page.locator('#application-details a')).toContainText('official instructions');}
 });
 test('dimension labels update when user switches between pixels and physical units', async ({page}) => {
-  await expect(page.locator('label[for="width"]')).toContainText('pixels');
+  const widthLabel=page.locator('#width-unit-label');
+  const heightLabel=page.locator('#height-unit-label');
+  await expect(widthLabel).toContainText('px');
+  await expect(heightLabel).toContainText('px');
   await page.locator('#dimension-unit').selectOption('mm');
-  await expect(page.locator('label[for="width"]')).toContainText('millimetres');
+  await expect(widthLabel).toContainText('mm');
+  await expect(heightLabel).toContainText('mm');
   await page.locator('#dimension-unit').selectOption('in');
-  await expect(page.locator('label[for="height"]')).toContainText('inches');
+  await expect(widthLabel).toContainText('in');
+  await expect(heightLabel).toContainText('in');
 });
 test('application guide shows source-backed UPSC requirements', async ({page}) => {
   await expect(page.locator('#application-details')).toContainText('20 KB');
