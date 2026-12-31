@@ -9,7 +9,7 @@ async function pngFixture(page, width=1200, height=800) {
   return {name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')};
 }
 test.beforeEach(async ({page}) => { await page.goto('/'); });
-test('one entered dimension preserves original aspect ratio', async ({page}) => {
+test('application guide shows source-backed UPSC requirements', async ({page}) => {\n  await expect(page.locator('#application-details')).toContainText('20 KB');\n  await expect(page.locator('#application-details')).toContainText('300 KB');\n  await expect(page.locator('#application-details a')).toHaveAttribute('href', /upsconline\\.gov\\.in/);\n  await page.locator('#application-profile').selectOption('ssc-cgl-2026');\n  await expect(page.locator('#application-details')).toContainText('captured live');\n  await expect(page.locator('#application-details')).toContainText('10–20 KB');\n});\ntest('one entered dimension preserves original aspect ratio', async ({page}) => {
   await page.locator('#file').setInputFiles(await pngFixture(page));
   await expect(page.locator('#process')).toBeEnabled();
   await page.locator('#width').fill('600');
