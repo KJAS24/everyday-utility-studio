@@ -63,4 +63,52 @@
     $('biz-status').hidden=true;window.print();
   });
   addItem('Item / service','','1','Nos','0','18');
+  const DRAFTS_KEY='eus.businessAssistant.drafts.v1',PROFILE_KEY='eus.businessAssistant.profile.v1';
+  const fieldIds=['biz-document-type','biz-document-number','biz-date','biz-due-date','biz-seller','biz-seller-address','biz-seller-gstin','biz-place','biz-customer','biz-customer-address','biz-customer-gstin','biz-tax-mode','biz-discount','biz-notes'];
+  const sellerIds=['biz-seller','biz-seller-address','biz-seller-gstin','biz-place'];
+  function saveStatus(message,error=false){const el=$('biz-status');el.hidden=false;el.className=error?'notice warn':'notice';el.textContent=message;}
+  function readSaved(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch{return fallback;}}
+  function writeSaved(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
+  function draftSnapshot(){return{version:1,fields:Object.fromEntries(fieldIds.map(id=>[id,$(id).value])),items:readItems()};}
+  function validDraft(data){
+    if(!data||data.version!==1||!data.fields||!Array.isArray(data.items)||data.items.length<1||data.items.length>100)return false;
+    if(!fieldIds.every(id=>typeof data.fields[id]==='string'&&data.fields[id].length<=1000))return false;
+    return data.items.every(r=>r&&typeof r.description==='string'&&r.description.length<=180&&typeof r.hsn==='string'&&r.hsn.length<=12&&typeof r.unit==='string'&&r.unit.length<=12&&Number.isFinite(r.quantity)&&r.quantity>0&&Number.isFinite(r.rate)&&r.rate>=0&&Number.isFinite(r.gst)&&r.gst>=0&&r.gst<=100);
+  }
+  function refreshSavedDrafts(selected=''){
+    const select=$('biz-saved-drafts');select.replaceChildren();
+    const first=document.createElement('option');first.value='';first.textContent='Choose a saved draft';select.append(first);
+    const drafts=readSaved(DRAFTS_KEY,[]);
+    if(Array.isArray(drafts))drafts.forEach(d=>{if(!d||typeof d.id!=='string'||typeof d.name!=='string')return;const o=document.createElement('option');o.value=d.id;o.textContent=d.name+' · '+new Date(d.savedAt).toLocaleString();select.append(o);});
+    select.value=selected;
+  }
+  $('biz-save-draft').addEventListener('click',()=>{
+    const name=safe($('biz-draft-name').value)||'Untitled draft';
+    if(name.length>60){saveStatus('Draft name must be 60 characters or fewer.',true);return;}
+    const stored=readSaved(DRAFTS_KEY,[]),drafts=Array.isArray(stored)?stored.filter(d=>d&&typeof d.id==='string'&&d.data):[];
+    const id='draft-'+Date.now();drafts.unshift({id,name,savedAt:new Date().toISOString(),data:draftSnapshot()});
+    if(!writeSaved(DRAFTS_KEY,drafts.slice(0,20))){saveStatus('Could not save this draft. Check available browser storage.',true);return;}
+    refreshSavedDrafts(id);saveStatus('Draft saved on this device in this browser. It is not uploaded or synced.');
+  });
+  $('biz-load-draft').addEventListener('click',()=>{
+    const id=$('biz-saved-drafts').value;if(!id){saveStatus('Choose a saved draft to load.',true);return;}
+    const stored=readSaved(DRAFTS_KEY,[]),draft=Array.isArray(stored)?stored.find(d=>d&&d.id===id):null,data=draft&&draft.data;
+    if(!validDraft(data)){saveStatus('This saved draft is invalid or from an unsupported version.',true);return;}
+    fieldIds.forEach(fid=>{$(fid).value=data.fields[fid];});
+    items.replaceChildren();data.items.forEach(r=>addItem(r.description,r.hsn,String(r.quantity),r.unit,String(r.rate),String(r.gst)));
+    $('biz-draft-name').value=draft.name;update();saveStatus('Draft loaded from this browser.');
+  });
+  $('biz-profile-save').addEventListener('click',()=>{
+    const profile=Object.fromEntries(sellerIds.map(id=>[id,$(id).value]));
+    if(!safe(profile['biz-seller'])){saveStatus('Enter your business name before saving the business profile.',true);return;}
+    if(!writeSaved(PROFILE_KEY,{version:1,profile})){saveStatus('Could not save the business profile in browser storage.',true);return;}
+    saveStatus('Business profile saved locally on this device.');
+  });
+  $('biz-profile-apply').addEventListener('click',()=>{
+    const saved=readSaved(PROFILE_KEY,null);
+    if(!saved||saved.version!==1||!saved.profile||!sellerIds.every(id=>typeof saved.profile[id]==='string')){saveStatus('No valid saved business profile was found in this browser.',true);return;}
+    sellerIds.forEach(id=>{$(id).value=saved.profile[id];});update();saveStatus('Saved business details applied to this document.');
+  });
+  refreshSavedDrafts();
+
 })();
