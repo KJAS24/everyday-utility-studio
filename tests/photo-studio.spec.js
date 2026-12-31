@@ -17,6 +17,20 @@ test('application guide shows source-backed UPSC requirements', async ({page}) =
   await expect(page.locator('#application-details')).toContainText('Live photo captured');
   await expect(page.locator('#application-details')).toContainText('10–20 KB');
 });
+
+test('Europe country photo profiles show country-specific physical requirements', async ({page}) => {
+  await page.locator('#application-profile').selectOption('germany-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('35 mm wide × 45 mm high');
+  await expect(page.locator('#application-details')).toContainText('Chennai');
+  await page.locator('#application-profile').selectOption('france-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('32–36 mm');
+  await expect(page.locator('#application-details')).toContainText('white is not permitted');
+  await page.locator('#application-profile').selectOption('netherlands-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('35 mm wide × 45 mm high');
+  await page.locator('#application-profile').selectOption('belgium-schengen-india');
+  await expect(page.locator('#application-details')).toContainText('does not clearly state a fixed height');
+});
+
 test('visa profiles distinguish digital upload from printed photo requirements', async ({page}) => {
   await page.locator('#application-profile').selectOption('us-ds160');
   await expect(page.locator('#application-details')).toContainText('600 × 600 px');
