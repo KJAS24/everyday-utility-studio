@@ -183,3 +183,58 @@ test('Australia visa guidance warns against digitally altering evidence photos',
   await expect(page.locator('#application-details')).toContainText('Do not use this Studio to resize');
   await expect(page.locator('#application-details a')).toHaveAttribute('href', /immi\.homeaffairs\.gov\.au/);
 });
+
+async function pdfFixture(page, labels=['Page one','Page two']) {
+  const base64=await page.evaluate(async labels=>{
+    const doc=await PDFLib.PDFDocument.create();
+    for(const label of labels){const p=doc.addPage([300,400]);p.drawText(label,{x:30,y:350});}
+    const bytes=await doc.save();let binary='';for(const b of bytes)binary+=String.fromCharCode(b);return btoa(binary);
+  },labels);
+  return {name:'fixture.pdf',mimeType:'application/pdf',buffer:Buffer.from(base64,'base64')};
+}
+test('PDF Studio library loads and merge combines multiple PDFs locally', async ({page}) => {
+  await expect.poll(()=>page.evaluate(()=>!!window.PDFLib)).toBe(true);
+  await page.locator('#pdf-merge-files').setInputFiles([
+    await pdfFixture(page,['First']),
+    {...await pdfFixture(page,['Second','Third']),name:'second.pdf'}
+  ]);
+  await expect(page.locator('#pdf-merge-run')).toBeEnabled();
+  await page.locator('#pdf-merge-run').click();
+  await expect(page.locator('#pdf-merge-status')).toContainText('3 pages');
+  await expect(page.locator('#pdf-merge-status')).toContainText('Download started');
+});
+test('PDF page extraction validates ranges and exports selected pages', async ({page}) => {
+  await page.locator('#pdf-edit-file').setInputFiles(await pdfFixture(page,['One','Two','Three']));
+  await expect(page.locator('#pdf-edit-meta')).toContainText('3 pages');
+  await page.locator('#pdf-page-range').fill('1, 3');
+  await page.locator('#pdf-extract-run').click();
+  await expect(page.locator('#pdf-edit-status')).toContainText('Extracted 2 page(s)');
+  await page.locator('#pdf-page-range').fill('1-9');
+  await page.locator('#pdf-extract-run').click();
+  await expect(page.locator('#pdf-edit-status')).toContainText('between 1 and 3');
+});
+test('PDF rotate applies requested rotation to every page', async ({page}) => {
+  await page.locator('#pdf-edit-file').setInputFiles(await pdfFixture(page,['One','Two']));
+  await page.locator('#pdf-rotate-angle').selectOption('90');
+  await page.locator('#pdf-rotate-run').click();
+  await expect(page.locator('#pdf-edit-status')).toContainText('Rotated all 2 pages by 90°');
+});
+test('images to PDF creates one page per image', async ({page}) => {
+  const img=await pngFixture(page,200,100);
+  await page.locator('#pdf-image-files').setInputFiles([{...img,name:'one.png'},{...img,name:'two.png'}]);
+  await expect(page.locator('#pdf-images-run')).toBeEnabled();
+  await page.locator('#pdf-images-run').click();
+  await expect(page.locator('#pdf-image-status')).toContainText('Created a 2-page PDF');
+});
+test('PDF re-save reports the actual size and does not promise compression', async ({page}) => {
+  await page.locator('#pdf-opt-file').setInputFiles(await pdfFixture(page,['A small test PDF']));
+  await expect(page.locator('#pdf-opt-meta')).toContainText('1 pages');
+  await page.locator('#pdf-opt-run').click();
+  await expect(page.locator('#pdf-opt-status')).toContainText('Embedded images are not recompressed');
+  await expect(page.locator('#pdf-opt-status')).toContainText('Output');
+});
+test('PDF Studio enforces per-file size limit before parsing', async ({page}) => {
+  await page.locator('#pdf-edit-file').setInputFiles({name:'large.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(26*1024*1024)});
+  await expect(page.locator('#pdf-edit-status')).toContainText('25 MB or smaller');
+  await expect(page.locator('#pdf-extract-run')).toBeDisabled();
+});
