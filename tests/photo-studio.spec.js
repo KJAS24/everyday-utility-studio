@@ -462,7 +462,6 @@ test('Business Assistant supports no-GST treatment without adding tax', async ({
 });
 
 test('Personal Finance Planner records update dashboard totals and persist locally', async ({page}) => {
-  await page.locator('.tool-tile.tile-finance').click();
   await expect(page.locator('#finance-planner')).toBeVisible();
   await expect(page.locator('#finance-net-worth')).toContainText('₹0');
   const add=async(type,name,amount)=>{
@@ -481,12 +480,10 @@ test('Personal Finance Planner records update dashboard totals and persist local
   await expect(page.locator('#finance-surplus')).toContainText('₹60,000');
   await expect(page.locator('#finance-savings-rate')).toContainText('60.0%');
   await page.reload();
-  await page.locator('.tool-tile.tile-finance').click();
   await expect(page.locator('#finance-record-count')).toContainText('4 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
 });
 test('Personal Finance Planner simulator responds to changed assumptions', async ({page}) => {
-  await page.locator('.tool-tile.tile-finance').click();
   const result=page.locator('#finance-future-value');
   const initial=await result.textContent();
   await page.locator('#finance-years').fill('15');
@@ -495,7 +492,6 @@ test('Personal Finance Planner simulator responds to changed assumptions', async
 });
 test('Personal Finance Planner remains within a mobile viewport', async ({page}, testInfo) => {
   test.skip(testInfo.project.name !== 'Mobile Chrome');
-  await page.locator('.tool-tile.tile-finance').click();
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
   expect(overflow).toBe(false);
 });
