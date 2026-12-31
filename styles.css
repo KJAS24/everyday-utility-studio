@@ -136,3 +136,9 @@
 .finance-table td:last-child .finance-remove{white-space:nowrap}
 @media(max-width:850px){.finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.finance-summary-grid,.finance-goal-grid,.finance-projection-grid{grid-template-columns:1fr}.finance-performance-grid{gap:8px}.finance-performance-grid>div{padding:10px}.finance-metrics{gap:8px}.finance-metric{padding:12px}.finance-metric strong{font-size:18px}.finance-form-grid{grid-template-columns:1fr}.finance-nav{gap:7px}.finance-nav a{font-size:11px;padding:7px 10px}}
+
+/* Keep grouped workspace cards content-sized instead of stretching to the tallest sibling. */
+.tool-category-layout{align-items:start}
+.tool-category-tools{align-content:start;grid-auto-rows:minmax(190px,auto)}
+.tool-category-tools .tool-tile{height:auto;min-height:190px;max-height:260px}
+@media(max-width:560px){.tool-category-tools{grid-auto-rows:minmax(175px,auto)}.tool-category-tools .tool-tile{min-height:175px;max-height:240px}}
