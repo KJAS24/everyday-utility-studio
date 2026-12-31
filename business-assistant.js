@@ -63,7 +63,6 @@
     $('biz-status').hidden=true;window.print();
   });
   addItem('Item / service','','1','Nos','0','18');
-}
   const DRAFTS_KEY='eus.businessAssistant.drafts.v1',PROFILE_KEY='eus.businessAssistant.profile.v1';
   const fieldIds=['biz-document-type','biz-document-number','biz-date','biz-due-date','biz-seller','biz-seller-address','biz-seller-gstin','biz-place','biz-customer','biz-customer-address','biz-customer-gstin','biz-tax-mode','biz-discount','biz-notes'];
   const sellerIds=['biz-seller','biz-seller-address','biz-seller-gstin','biz-place'];
