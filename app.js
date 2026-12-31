@@ -35,7 +35,7 @@
   function dimensions(){
     const rawW=$('width').value.trim(),rawH=$('height').value.trim();
     let w=rawW?Number(rawW):originalW, h=rawH?Number(rawH):originalH;
-    if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter whole-number dimensions between 1 and 12,000 pixels.');
+    if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter valid dimensions. Converted output must be between 1 and 12,000 pixels per side.');
     if($('ratio').checked){
       if(rawW&&!rawH)h=Math.max(1,Math.round(w*originalH/originalW));
       else if(rawH&&!rawW)w=Math.max(1,Math.round(h*originalW/originalH));
