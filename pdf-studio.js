@@ -1,6 +1,6 @@
 (()=> {
   const $=id=>document.getElementById(id), PDF=()=>window.PDFLib;
-  const MAX_FILE=25*1024*1024,MAX_TOTAL=60*1024*1024,MAX_PAGES=300;
+  const MAX_FILE=25*1024*1024,MAX_TOTAL=60*1024*1024,MAX_PAGES=300,MAX_IMAGE_PIXELS_TOTAL=60000000;
   let mergeFiles=[],imageFiles=[],editFile=null,optFile=null;
   const fmt=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
   function status(id,message,warn=false){const el=$(id);el.hidden=false;el.className='notice'+(warn?' warn':'');el.textContent=message;}
@@ -100,8 +100,8 @@
   $('pdf-images-run').addEventListener('click',async()=>{
     busy('pdf-images-run',true,'Creating PDF…');hide('pdf-image-status');
     try{checkFiles(imageFiles,f=>['image/jpeg','image/png','image/webp'].includes(f.type));if(imageFiles.length>MAX_PAGES)throw Error('Choose no more than 300 images.');
-      const out=await PDF().PDFDocument.create(),size=$('pdf-page-size').value,orientation=$('pdf-image-orientation').value;
-      for(const file of imageFiles){const im=await imageBytes(file),embed=im.type==='jpg'?await out.embedJpg(im.bytes):await out.embedPng(im.bytes);
+      const out=await PDF().PDFDocument.create(),size=$('pdf-page-size').value,orientation=$('pdf-image-orientation').value;let totalImagePixels=0;
+      for(const file of imageFiles){const im=await imageBytes(file);totalImagePixels+=im.w*im.h;if(totalImagePixels>MAX_IMAGE_PIXELS_TOTAL)throw Error('The selected images exceed the 60-megapixel combined safety limit. Choose fewer or smaller images.');const embed=im.type==='jpg'?await out.embedJpg(im.bytes):await out.embedPng(im.bytes);
         let w,h;if(size==='image'){w=im.w;h=im.h;}else{const base=size==='a4'?[595.28,841.89]:[612,792];w=base[0];h=base[1];if(orientation==='landscape'||(orientation==='auto'&&im.w>im.h))[w,h]=[h,w];}
         const page=out.addPage([w,h]),margin=size==='image'?0:24,scale=Math.min((w-2*margin)/im.w,(h-2*margin)/im.h),dw=im.w*scale,dh=im.h*scale;
         page.drawImage(embed,{x:(w-dw)/2,y:(h-dh)/2,width:dw,height:dh});
@@ -160,9 +160,10 @@
         const outPage=out.addPage([base.width,base.height]);outPage.drawImage(image,{x:0,y:0,width:base.width,height:base.height});
         canvas.width=0;canvas.height=0;page.cleanup();
       }
-      const result=await out.save(),outSize=download(result,(window.compressSource.name.replace(/\.pdf$/i,'')||'document')+'-compressed.pdf');
-      const diff=outSize-window.compressSource.size,comparison=diff<0?'reduced by '+fmt(-diff):diff>0?'increased by '+fmt(diff):'unchanged';
-      status('pdf-compress-status','Created '+source.numPages+' rasterised pages at '+dpi+' DPI. Original: '+fmt(window.compressSource.size)+' · Output: '+fmt(outSize)+' · Size '+comparison+'. Review every page: searchable text, form fields, links, bookmarks, vector details and accessibility may not be retained.');
+      const result=await out.save(),outSize=result.byteLength,diff=outSize-window.compressSource.size,comparison=diff<0?'reduced by '+fmt(-diff):diff>0?'increased by '+fmt(diff):'unchanged';
+      const content='Created '+source.numPages+' rasterised pages at '+dpi+' DPI. Original: '+fmt(window.compressSource.size)+' · Output: '+fmt(outSize)+' · Size '+comparison+'. Review every page: searchable text, form fields, links, bookmarks, vector details and accessibility may not be retained.';
+      if(diff>=0){status('pdf-compress-status',content+' The output was not downloaded because it is not smaller. Try a lower resolution or JPEG quality.',true);}
+      else{download(result,(window.compressSource.name.replace(/\.pdf$/i,'')||'document')+'-compressed.pdf');status('pdf-compress-status',content+' Download started.');}
     }catch(err){status('pdf-compress-status',err.message||'Could not compress this PDF.',true);}
     finally{if(source)await source.destroy();busy('pdf-compress-run',false);compressRun.disabled=!window.compressSource||!compressCheck.checked;}
   });
