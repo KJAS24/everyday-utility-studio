@@ -370,7 +370,7 @@ test('Business Assistant adds invoice items and calculates intra-state GST', asy
 test('Business Assistant calculates interstate IGST and discount', async ({page}) => {
   await page.locator('.tool-tile.tile-business').click();
   await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
-  await page.locator('#biz-items select[data-field="gst"]').first().selectOption('18');
+  await page.locator('#biz-items input[data-field="gst"]').first().fill('18');
   await page.locator('#biz-discount').fill('10');
   await page.locator('#biz-tax-mode').selectOption('inter');
   await expect(page.locator('#biz-taxable')).toHaveText('₹900.00');
@@ -382,7 +382,9 @@ test('Business Assistant supports adding and removing line items', async ({page}
   await page.locator('.tool-tile.tile-business').click();
   await page.locator('#biz-add-item').click();
   await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
-  await page.locator('#biz-items .business-item').nth(1).locator('button[aria-label="Remove item"]').click();
+  await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
+  await expect(page.locator('#biz-items .business-remove')).toHaveCount(2);
+  await page.locator('#biz-items .business-remove').nth(1).click();
   await expect(page.locator('#biz-items .business-item')).toHaveCount(1);
 });
 test('Business Assistant validates required parties and prevents invalid numbers', async ({page}) => {
