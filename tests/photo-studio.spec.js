@@ -50,14 +50,14 @@ test('European visa catalogue covers country-specific dimensions and exceptions'
 test('selecting every listed application renders its matching country or authority details', async ({page}) => {
   const select=page.locator('#application-profile');
   const options=await select.locator('option').evaluateAll(os=>os.map(o=>o.value).filter(Boolean));
-  for(const value of options){await select.selectOption(value);await expect(page.locator('#application-details')).toBeVisible();await expect(page.locator('#application-details')).not.toContainText('Select an application to view its requirements.');await expect(page.locator('#application-details h2')).not.toBeEmpty();await expect(page.locator('#application-details')).toContainText('Official instructions');}
+  for(const value of options){await select.selectOption(value);await expect(page.locator('#application-details')).toBeVisible();await expect(page.locator('#application-details')).not.toContainText('Select an application to view its requirements.');await expect(page.locator('#application-details h2')).not.toBeEmpty();await expect(page.locator('#application-details a')).toContainText('official instructions');}
 });
 test('dimension labels update when user switches between pixels and physical units', async ({page}) => {
-  await expect(page.locator('#width-unit-label')).toContainText('pixels');
+  await expect(page.locator('label[for="width"]')).toContainText('pixels');
   await page.locator('#dimension-unit').selectOption('mm');
-  await expect(page.locator('#width-unit-label')).toContainText('millimetres');
+  await expect(page.locator('label[for="width"]')).toContainText('millimetres');
   await page.locator('#dimension-unit').selectOption('in');
-  await expect(page.locator('#height-unit-label')).toContainText('inches');
+  await expect(page.locator('label[for="height"]')).toContainText('inches');
 });
 test('application guide shows source-backed UPSC requirements', async ({page}) => {
   await expect(page.locator('#application-details')).toContainText('20 KB');
@@ -316,4 +316,21 @@ test('PDF raster compression requires informed consent and reports actual size',
   const statusText=await page.locator('#pdf-compress-status').innerText();
   if(statusText.includes('not downloaded because it is not smaller')) await expect(page.locator('#pdf-compress-status')).toContainText('Try a lower resolution');
   else await expect(page.locator('#pdf-compress-status')).toContainText('Download started');
+});
+
+test('tool tiles open focused views and Back returns home', async ({page}) => {
+  await page.locator('.tool-tile.tile-photo').click();
+  await expect(page.locator('#photo-resizer')).toBeVisible();
+  await expect(page.locator('#signature-studio')).toBeHidden();
+  await expect(page.locator('#workspace-back')).toBeVisible();
+  await page.locator('#workspace-back').click();
+  await expect(page.locator('.tool-hub')).toBeVisible();
+  await expect(page.locator('#photo-resizer')).toBeHidden();
+});
+test('browser history back returns from a tool view to the tile launcher', async ({page}) => {
+  await page.locator('.tool-tile.tile-pdf').click();
+  await expect(page.locator('#pdf-studio')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.tool-hub')).toBeVisible();
+  await expect(page.locator('#pdf-studio')).toBeHidden();
 });
