@@ -34,7 +34,10 @@
   }
   function dimensions(){
     const rawW=$('width').value.trim(),rawH=$('height').value.trim();
-    let w=rawW?Number(rawW):originalW, h=rawH?Number(rawH):originalH;
+    const unit=$('dimension-unit').value, dpi=Number($('dpi').value);
+    if(unit!=='px'&&(!Number.isFinite(dpi)||dpi<72||dpi>1200))throw Error('Print resolution must be between 72 and 1,200 PPI.');
+    const factor=unit==='mm'?dpi/25.4:unit==='in'?dpi:1;
+    let w=rawW?Math.round(Number(rawW)*factor):originalW, h=rawH?Math.round(Number(rawH)*factor):originalH;
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter valid dimensions. Converted output must be between 1 and 12,000 pixels per side.');
     if($('ratio').checked){
       if(rawW&&!rawH)h=Math.max(1,Math.round(w*originalH/originalW));
@@ -95,6 +98,9 @@
       processBtn.disabled=!file;processBtn.textContent='Prepare image →';
     }
   }
+  const unitSelect=$('dimension-unit'),dpiInput=$('dpi');
+  function updateDimensionLabels(){const suffix=unitSelect.value==='px'?'px':unitSelect.value;document.querySelector('label[for="width"]').textContent='Width ('+suffix+')';document.querySelector('label[for="height"]').textContent='Height ('+suffix+')';dpiInput.disabled=unitSelect.value==='px';}
+  unitSelect.addEventListener('change',updateDimensionLabels);updateDimensionLabels();
   processBtn.addEventListener('click',prepare);
   downloadBtn.addEventListener('click',()=>{
     if(!blob||!resultUrl)return;
