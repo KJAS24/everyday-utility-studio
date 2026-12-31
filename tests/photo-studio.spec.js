@@ -403,6 +403,8 @@ test('Business Assistant supports adding and removing line items', async ({page}
     };
   });
   console.log('[business-remove-mobile-diagnostic]', JSON.stringify(removeDebug));
+  expect(removeDebug.rect.x).toBeGreaterThanOrEqual(0);
+  expect(removeDebug.rect.x + removeDebug.rect.width).toBeLessThanOrEqual(removeDebug.viewport.width + 1);
   await removeButton.click();
   await expect(page.locator('#biz-items .business-item')).toHaveCount(1);
 });
