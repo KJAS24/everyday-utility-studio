@@ -17,7 +17,21 @@ test('application guide shows source-backed UPSC requirements', async ({page}) =
   await expect(page.locator('#application-details')).toContainText('Live photo captured');
   await expect(page.locator('#application-details')).toContainText('10–20 KB');
 });
-test('visa profiles distinguish digital upload from printed photo requirements', async ({page}) => {\n  await page.locator('#application-profile').selectOption('us-ds160');\n  await expect(page.locator('#application-details')).toContainText('600 × 600 px');\n  await expect(page.locator('#application-details')).toContainText('240 KB');\n  await page.locator('#application-profile').selectOption('canada-trv');\n  await expect(page.locator('#application-details')).toContainText('printed photo');\n});\ntest('custom physical dimensions convert to pixels at selected PPI', async ({page}) => {\n  await page.locator('#file').setInputFiles(await pngFixture(page));\n  await page.locator('#dimension-unit').selectOption('mm');\n  await page.locator('#width').fill('51'); await page.locator('#height').fill('51');\n  await page.locator('#dpi').fill('300'); await page.locator('#process').click();\n  await expect(page.locator('#dims')).toHaveText('602 × 602 px');\n});\ntest('one entered dimension preserves original aspect ratio', async ({page}) => {
+test('visa profiles distinguish digital upload from printed photo requirements', async ({page}) => {
+  await page.locator('#application-profile').selectOption('us-ds160');
+  await expect(page.locator('#application-details')).toContainText('600 × 600 px');
+  await expect(page.locator('#application-details')).toContainText('240 KB');
+  await page.locator('#application-profile').selectOption('canada-trv');
+  await expect(page.locator('#application-details')).toContainText('printed photo');
+});
+test('custom physical dimensions convert to pixels at selected PPI', async ({page}) => {
+  await page.locator('#file').setInputFiles(await pngFixture(page));
+  await page.locator('#dimension-unit').selectOption('mm');
+  await page.locator('#width').fill('51'); await page.locator('#height').fill('51');
+  await page.locator('#dpi').fill('300'); await page.locator('#process').click();
+  await expect(page.locator('#dims')).toHaveText('602 × 602 px');
+});
+test('one entered dimension preserves original aspect ratio', async ({page}) => {
   await page.locator('#file').setInputFiles(await pngFixture(page));
   await expect(page.locator('#process')).toBeEnabled();
   await page.locator('#width').fill('600');
