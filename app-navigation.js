@@ -13,7 +13,7 @@
     if(valid==='application-guide')show(document.getElementById('document-disclaimer'));else hide(document.getElementById('document-disclaimer'));
     back.hidden=home;
     document.title=home?'Photo & Application Document Studio | Everyday Utility Studio':(document.querySelector('#'+valid+' h2')?.textContent||'Document tool')+' | Everyday Utility Studio';
-    window.scrollTo({top:0,behavior:'instant'});
+    window.scrollTo(0,0);
   }
   function routeFromHash(){const id=location.hash.replace(/^#/,'');render(views.includes(id)?id:null);}
   document.querySelectorAll('.tool-tile').forEach(tile=>tile.addEventListener('click',event=>{event.preventDefault();const id=tile.getAttribute('href').slice(1);history.pushState({toolView:id},'', '#'+id);render(id);}));
