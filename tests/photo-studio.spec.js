@@ -11,7 +11,7 @@ async function pngFixture(page, width=1200, height=800) {
 test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
-  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history')) return;
+  if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
   const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
     title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
     title.includes('application') || title.includes('europe') || title.includes('european') ||
@@ -22,9 +22,9 @@ test.beforeEach(async ({page}, testInfo) => {
     tile?.click();
   },target);
 });
-test('tool launcher uses four styled interactive square cards', async ({page}) => {
+test('tool launcher uses five styled interactive square cards', async ({page}) => {
   const tiles=page.locator('.tool-launcher .tool-tile');
-  await expect(tiles).toHaveCount(4);
+  await expect(tiles).toHaveCount(5);
   await expect(tiles.nth(0)).toHaveAttribute('href','#application-guide');
   await expect(tiles.nth(1)).toHaveAttribute('href','#photo-resizer');
   await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
@@ -352,4 +352,110 @@ test('browser history back returns from a tool view to the tile launcher', async
   await page.goBack();
   await expect(page.locator('.tool-hub')).toBeVisible();
   await expect(page.locator('#pdf-studio')).toBeHidden();
+});
+
+test('Business Assistant adds invoice items and calculates intra-state GST', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-seller').fill('Example Services');
+  await page.locator('#biz-customer').fill('Customer One');
+  await page.locator('#biz-items input[data-field="description"]').first().fill('Consulting');
+  await page.locator('#biz-items input[data-field="quantity"]').first().fill('2');
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
+  await page.locator('#biz-items input[data-field="gst"]').first().fill('18');
+  await expect(page.locator('#biz-subtotal')).toHaveText('₹2,000.00');
+  await expect(page.locator('#biz-cgst')).toHaveText('₹180.00');
+  await expect(page.locator('#biz-sgst')).toHaveText('₹180.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹2,360.00');
+});
+test('Business Assistant calculates interstate IGST and discount', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
+  await page.locator('#biz-items input[data-field="gst"]').first().fill('18');
+  await page.locator('#biz-discount').fill('10');
+  await page.locator('#biz-tax-mode').selectOption('inter');
+  await expect(page.locator('#biz-taxable')).toHaveText('₹900.00');
+  await expect(page.locator('#biz-igst')).toHaveText('₹162.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹1,062.00');
+  await expect(page.locator('#biz-cgst-row')).toBeHidden();
+});
+test('Business Assistant supports adding and removing line items', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-add-item').click();
+  await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
+  await expect(page.locator('#biz-items .business-item')).toHaveCount(2);
+  await expect(page.locator('#biz-items .business-remove')).toHaveCount(2);
+  const removeButton = page.locator('#biz-items .business-remove').nth(1);
+  await removeButton.scrollIntoViewIfNeeded();
+  const removeDebug = await removeButton.evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    return {
+      viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      scroll: { x: window.scrollX, y: window.scrollY },
+      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden',
+      style: { display: style.display, visibility: style.visibility, pointerEvents: style.pointerEvents, position: style.position, zIndex: style.zIndex },
+      hitTarget: hit ? { tag: hit.tagName, id: hit.id, className: String(hit.className), ariaLabel: hit.getAttribute('aria-label') } : null,
+      ancestors: (() => { const out=[]; let node=button; for(let i=0;node&&i<7;i++,node=node.parentElement){const r=node.getBoundingClientRect(),s=getComputedStyle(node);out.push({tag:node.tagName,id:node.id,className:String(node.className),x:r.x,width:r.width,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,display:s.display,minWidth:s.minWidth,widthStyle:s.width,gridTemplateColumns:s.gridTemplateColumns});} return out; })()
+    };
+  });
+  console.log('[business-remove-mobile-diagnostic]', JSON.stringify(removeDebug));
+  expect(removeDebug.rect.x).toBeGreaterThanOrEqual(0);
+  expect(removeDebug.rect.x + removeDebug.rect.width).toBeLessThanOrEqual(removeDebug.viewport.width + 1);
+  await removeButton.click();
+  await expect(page.locator('#biz-items .business-item')).toHaveCount(1);
+});
+test('Business Assistant validates required parties and prevents invalid numbers', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-print').click();
+  await expect(page.locator('#biz-status')).toContainText('Enter your business name and customer name');
+  await page.locator('#biz-seller').fill('Example');
+  await page.locator('#biz-customer').fill('Customer');
+  await page.locator('#biz-items input[data-field="quantity"]').first().fill('-2');
+  await page.locator('#biz-print').click();
+  await expect(page.locator('#biz-status')).toContainText('valid quantity, unit price and GST rate');
+});
+
+test('Business Assistant supports mixed GST rates and HSN/SAC details', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-items input[data-field="description"]').first().fill('Consulting');
+  await page.locator('#biz-items input[data-field="hsn"]').first().fill('9983');
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('1000');
+  await page.locator('#biz-items input[data-field="gst"]').first().fill('18');
+  await page.locator('#biz-add-item').click();
+  const second=page.locator('#biz-items .business-item').nth(1);
+  await second.locator('[data-field="description"]').fill('Printed material');
+  await second.locator('[data-field="hsn"]').fill('4901');
+  await second.locator('[data-field="rate"]').fill('500');
+  await second.locator('[data-field="gst"]').fill('5');
+  await expect(page.locator('#biz-tax-total')).toHaveText('₹205.00');
+  await expect(page.locator('#biz-preview-rows')).toContainText('₹1,000.00');
+  await expect(page.locator('#biz-preview-rows')).toContainText('₹180.00');
+  await expect(page.locator('#biz-preview-rows')).toContainText('₹1,180.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹1,705.00');
+  await expect(page.locator('#biz-preview-rows')).toContainText('9983');
+  await expect(page.locator('#biz-preview-rows')).toContainText('4901');
+});
+
+test('Business Assistant quotation preview uses quotation title and valid-until date', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-document-type').selectOption('Quotation');
+  await page.locator('#biz-document-number').fill('QT-2026-014');
+  await page.locator('#biz-due-date').fill('2027-01-15');
+  await expect(page.locator('#biz-preview-type')).toHaveText('QUOTATION');
+  await expect(page.locator('#biz-preview-number')).toHaveText('QT-2026-014');
+  await expect(page.locator('#biz-preview-due')).toContainText('Valid until: 2027-01-15');
+});
+test('Business Assistant supports no-GST treatment without adding tax', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('1250');
+  await page.locator('#biz-tax-mode').selectOption('none');
+  await expect(page.locator('#biz-tax-total')).toHaveText('₹0.00');
+  await expect(page.locator('#biz-total')).toHaveText('₹1,250.00');
+  await expect(page.locator('#biz-cgst-row')).toBeHidden();
+  await expect(page.locator('#biz-sgst-row')).toBeHidden();
+  await expect(page.locator('#biz-igst-row')).toBeHidden();
 });
