@@ -2,7 +2,7 @@
   const hub=document.querySelector('.tool-hub');
   const hero=document.querySelector('.hero');
   const back=document.getElementById('workspace-back');
-  const views=['application-guide','photo-resizer','signature-studio','pdf-studio','business-assistant'];
+  const views=['application-guide','photo-resizer','signature-studio','pdf-studio','business-assistant','finance-planner'];
   const sections=views.map(id=>document.getElementById(id)).filter(Boolean);
   const hide=el=>el&&el.classList.add('view-hidden');
   const show=el=>el&&el.classList.remove('view-hidden');

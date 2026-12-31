@@ -12,7 +12,8 @@ test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
   if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
-  const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
+  const target = title.includes('finance') ? 'finance-planner' :
+    title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
     title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
     title.includes('application') || title.includes('europe') || title.includes('european') ||
     title.includes('visa') || title.includes('asean') || title.includes('australia') ||
@@ -22,13 +23,15 @@ test.beforeEach(async ({page}, testInfo) => {
     tile?.click();
   },target);
 });
-test('tool launcher uses five styled interactive square cards', async ({page}) => {
+test('tool launcher uses six styled interactive square cards', async ({page}) => {
   const tiles=page.locator('.tool-launcher .tool-tile');
-  await expect(tiles).toHaveCount(5);
+  await expect(tiles).toHaveCount(6);
   await expect(tiles.nth(0)).toHaveAttribute('href','#application-guide');
   await expect(tiles.nth(1)).toHaveAttribute('href','#photo-resizer');
   await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
   await expect(tiles.nth(3)).toHaveAttribute('href','#pdf-studio');
+  await expect(tiles.nth(4)).toHaveAttribute('href','#business-assistant');
+  await expect(tiles.nth(5)).toHaveAttribute('href','#finance-planner');
   await expect(page.locator('.tool-hub')).toBeVisible();
   const radius=await tiles.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
   expect(radius).not.toBe('0px');
@@ -458,4 +461,52 @@ test('Business Assistant supports no-GST treatment without adding tax', async ({
   await expect(page.locator('#biz-cgst-row')).toBeHidden();
   await expect(page.locator('#biz-sgst-row')).toBeHidden();
   await expect(page.locator('#biz-igst-row')).toBeHidden();
+});
+
+test('Personal Finance Planner records update dashboard totals and persist locally', async ({page}) => {
+  await expect(page.locator('#finance-planner')).toBeVisible();
+  await expect(page.locator('#finance-net-worth')).toContainText('₹0');
+  const add=async(type,name,amount)=>{
+    await page.locator('#finance-type').selectOption(type);
+    await page.locator('#finance-name').fill(name);
+    await page.locator('#finance-amount').fill(String(amount));
+    await page.locator('#finance-record-form button[type="submit"]').click();
+  };
+  await add('income','Salary',100000);
+  await add('expense','Monthly expenses',40000);
+  await add('asset','Savings',500000);
+  await add('liability','Loan balance',100000);
+  await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
+  await expect(page.locator('#finance-income')).toContainText('₹1,00,000');
+  await expect(page.locator('#finance-expenses')).toContainText('₹40,000');
+  await expect(page.locator('#finance-surplus')).toContainText('₹60,000');
+  await expect(page.locator('#finance-savings-rate')).toContainText('60.0%');
+  await page.reload();
+  await expect(page.locator('#finance-record-count')).toContainText('4 records');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
+});
+test('Personal Finance Planner simulator responds to changed assumptions', async ({page}) => {
+  const result=page.locator('#finance-future-value');
+  const initial=await result.textContent();
+  await page.locator('#finance-years').fill('15');
+  await expect(result).not.toHaveText(initial);
+  await expect(page.locator('#finance-projection-note')).toContainText('15 years');
+});
+test('Personal Finance Planner remains within a mobile viewport', async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chrome');
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+  expect(overflow).toBe(false);
+});
+
+test('Personal Finance Planner includes recurring monthly income in the current cash-flow summary', async ({page}) => {
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);
+  const startDate=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  await page.locator('#finance-type').selectOption('income');
+  await page.locator('#finance-name').fill('Salary');
+  await page.locator('#finance-amount').fill('80000');
+  await page.locator('#finance-date').fill(startDate);
+  await page.locator('#finance-repeat').selectOption('monthly');
+  await page.locator('#finance-record-form button[type="submit"]').click();
+  await expect(page.locator('#finance-income')).toContainText('₹80,000');
+  await expect(page.locator('#finance-record-list')).toContainText('monthly');
 });
