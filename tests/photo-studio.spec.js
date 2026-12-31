@@ -49,16 +49,14 @@ test('invalid size limit is reported without a download', async ({page}) => {
 });
 test('signature can be drawn, trimmed and downloaded', async ({page}) => {
   const pad=page.locator('#signature-pad');
+  await pad.scrollIntoViewIfNeeded();
   const box=await pad.boundingBox();
   await page.mouse.move(box.x+box.width*.2,box.y+box.height*.5);
   await page.mouse.down();
   await page.mouse.move(box.x+box.width*.45,box.y+box.height*.35,{steps:8});
   await page.mouse.move(box.x+box.width*.7,box.y+box.height*.55,{steps:8});
   await page.mouse.up();
-  const ink = await pad.evaluate(c => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>0)n++; return {width:c.width,height:c.height,nonTransparentPixels:n}; });
-  console.log('Signature canvas diagnostic:', JSON.stringify(ink));
   await page.locator('#signature-prepare').click();
-  console.log('Signature prepare message:', await page.locator('#signature-message').innerText());
   await expect(page.locator('#signature-preview')).toBeVisible();
   await expect(page.locator('#signature-download')).toBeEnabled();
   await expect(page.locator('#signature-dims')).toHaveText('600 × 200 px');
@@ -69,7 +67,7 @@ test('signature studio rejects an empty pad', async ({page}) => {
   await expect(page.locator('#signature-download')).toBeDisabled();
 });
 test('signature clear resets the drawing pad', async ({page}) => {
-  const pad=page.locator('#signature-pad'),box=await pad.boundingBox();
+  const pad=page.locator('#signature-pad'); await pad.scrollIntoViewIfNeeded(); const box=await pad.boundingBox();
   await page.mouse.move(box.x+40,box.y+40);await page.mouse.down();await page.mouse.move(box.x+100,box.y+80);await page.mouse.up();
   await page.locator('#signature-clear').click();
   await page.locator('#signature-prepare').click();
