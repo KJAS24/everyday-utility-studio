@@ -497,7 +497,7 @@ test('Personal Finance Planner remains within a mobile viewport', async ({page},
 });
 
 test('Personal Finance Planner includes recurring monthly income in the current cash-flow summary', async ({page}) => {
-  const d=new Date();d.setMonth(d.getMonth()-1);
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);
   const startDate=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   await page.locator('#finance-type').selectOption('income');
   await page.locator('#finance-name').fill('Salary');
