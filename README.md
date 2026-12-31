@@ -18,7 +18,7 @@ Open `index.html` in a modern browser, or run `python3 -m http.server 4173` and 
 The application guide and preparation tools are informational. They do not certify compliance or guarantee acceptance. Requirements may vary by authority, country, examination, visa category and notice date. The site is independent and is not affiliated with or endorsed by any government department, examination authority, embassy or immigration agency. Users must verify current official instructions before submission.
 
 ## Privacy
-No selected files or document contents are uploaded or retained by this application. PDF-Lib is loaded as a static library from jsDelivr; the browser requests the library, but PDF files and images remain on-device. Avoid adding analytics or error-reporting integrations that could capture file contents or metadata.
+No selected files or document contents are uploaded or retained by this application. PDF-Lib and PDF.js are loaded as static libraries from jsDelivr; the browser requests the libraries, but PDF files and images remain on-device. Avoid adding analytics or error-reporting integrations that could capture file contents or metadata.
 
 ## Browser safety limits
 - Photo input: maximum 25 MB and 40 megapixels after browser decode.
@@ -31,9 +31,10 @@ The guide includes source-linked India profiles, US/UK/Canada guidance, Schengen
 
 ## PDF Studio
 - Merge PDFs, reorder the input files, extract page ranges, rotate all pages, convert JPG/PNG/WebP images into PDFs, and re-save PDFs locally.
+- Optional raster compression renders each page to JPEG at a selected resolution and quality. It requires explicit acknowledgement because text search, selectable text, vectors, links, forms, bookmarks and accessibility information may be lost. The UI reports the actual before/after size and never guarantees a reduction.
 - Per-file input limit: 25 MB; combined multi-file limit: 60 MB; maximum 300 pages per PDF/output; decoded image limit: 40 megapixels.
 - Password-protected and damaged PDFs may not open. Re-saving with pdf-lib is best-effort structural rewriting, not image recompression; the UI reports actual output size and does not promise a reduction.
-- PDF-Lib 1.17.1 is loaded from jsDelivr; documents are processed in-browser and are not sent to the CDN or hosting service.
+- PDF-Lib 1.17.1 and PDF.js 3.11.174 are loaded from jsDelivr; documents are processed in-browser and are not sent to the CDN or hosting service.
 
 ## Release status
 Photo resizing/compression, signature preparation and PDF Studio operations are covered by automated desktop and mobile-emulation tests. The application guide is informational and source-linked; automatic application preset validation is not provided. Australia visa evidence photographs are explicitly flagged as unaltered; users are directed not to edit them with this tool. The photo tool accepts user-defined dimensions in pixels, millimetres or inches, converting physical dimensions using a selected PPI value. This is a pixel conversion, not a guarantee of print quality or application acceptance. Mobile emulation is not a substitute for physical-device testing.
