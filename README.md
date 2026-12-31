@@ -24,4 +24,4 @@ No files are uploaded or retained by this application. Avoid adding analytics or
 - These limits reduce the risk of excessive browser memory use; device capabilities still vary.
 
 ## India application guide\nThe initial guide includes source-linked UPSC online-application FAQ, SSC CGL 2026 and SSC Selection Post Phase XIV 2026 requirements. Profiles are tied to their specific authority/examination and notice year. Requirements are informational; applicants must confirm the latest notice and portal instructions before submission.\n\n## Release status
-Photo resizing/compression and signature preparation are covered by automated desktop and mobile-emulation tests. Official application-specific presets and PDF tools are not yet implemented. Mobile emulation is not a substitute for physical-device testing.
+Photo resizing/compression and signature preparation are covered by automated desktop and mobile-emulation tests. The India application guide is informational and source-linked; automatic preset application/validation and PDF tools are not yet implemented. Mobile emulation is not a substitute for physical-device testing.
