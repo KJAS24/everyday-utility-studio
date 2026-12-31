@@ -10,8 +10,8 @@
   const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
   function addItem(description='',hsn='',quantity='1',unit='Nos',rate='0',gst='18'){
     const row=document.createElement('div');row.className='business-item';
+    const fields=document.createElement('div');fields.className='business-item-fields';
     const remove=document.createElement('button');remove.type='button';remove.className='business-remove';remove.textContent='×';remove.setAttribute('aria-label','Remove item');remove.addEventListener('click',()=>{row.remove();update();});
-    row.append(remove);
     [['description','Description',description,'text'],['hsn','HSN / SAC',hsn,'text'],['quantity','Qty',quantity,'number'],['unit','Unit',unit,'text'],['rate','Rate ₹',rate,'number']].forEach(([key,label,value,type])=>{
       const wrap=document.createElement('div'),lab=document.createElement('label'),input=document.createElement('input');
       lab.textContent=label;input.type=type;input.dataset.field=key;input.value=value;
@@ -20,11 +20,11 @@
       if(key==='description')input.maxLength=180;
       if(key==='hsn')input.maxLength=12;
       if(key==='unit')input.maxLength=12;
-      wrap.append(lab,input);row.append(wrap);input.addEventListener('input',update);
+      wrap.append(lab,input);fields.append(wrap);input.addEventListener('input',update);
     });
     const taxWrap=document.createElement('div'),taxLabel=document.createElement('label'),taxInput=document.createElement('input');
-    taxLabel.textContent='GST %';taxInput.type='number';taxInput.min='0';taxInput.max='100';taxInput.step='0.01';taxInput.dataset.field='gst';taxInput.value=gst;taxWrap.append(taxLabel,taxInput);row.append(taxWrap);taxInput.addEventListener('input',update);
-    items.append(row);update();
+    taxLabel.textContent='GST %';taxInput.type='number';taxInput.min='0';taxInput.max='100';taxInput.step='0.01';taxInput.dataset.field='gst';taxInput.value=gst;taxWrap.append(taxLabel,taxInput);fields.append(taxWrap);taxInput.addEventListener('input',update);
+    row.append(fields,remove);items.append(row);update();
   }
   function readItems(){return [...items.querySelectorAll('.business-item')].map(row=>({description:safe(row.querySelector('[data-field="description"]').value),hsn:safe(row.querySelector('[data-field="hsn"]').value),quantity:Number(row.querySelector('[data-field="quantity"]').value),unit:safe(row.querySelector('[data-field="unit"]').value),rate:Number(row.querySelector('[data-field="rate"]').value),gst:Number(row.querySelector('[data-field="gst"]').value)}));}
   function update(){
