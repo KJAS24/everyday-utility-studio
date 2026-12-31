@@ -391,5 +391,6 @@ test('Business Assistant validates required parties and prevents invalid numbers
   await page.locator('#biz-seller').fill('Example');
   await page.locator('#biz-customer').fill('Customer');
   await page.locator('#biz-items input[data-field="quantity"]').first().fill('-2');
+  await page.locator('#biz-print').click();
   await expect(page.locator('#biz-status')).toContainText('valid quantity and unit price');
 });
