@@ -12,7 +12,8 @@ test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
   if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
-  const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
+  const target = title.includes('finance') ? 'finance-planner' :
+    title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
     title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
     title.includes('application') || title.includes('europe') || title.includes('european') ||
     title.includes('visa') || title.includes('asean') || title.includes('australia') ||
