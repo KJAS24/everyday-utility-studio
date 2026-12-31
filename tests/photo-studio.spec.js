@@ -471,7 +471,7 @@ test('Business Assistant saves and restores a draft locally', async ({page}) => 
   await page.locator('#biz-items input[data-field="rate"]').first().fill('2500');
   await page.locator('#biz-save-draft').click();
   await expect(page.locator('#biz-status')).toContainText('Draft saved on this device');
-  await page.reload();
+  await page.goto('/');
   await page.locator('.tool-tile.tile-business').click();
   await page.locator('#biz-saved-drafts').selectOption({index:1});
   await page.locator('#biz-load-draft').click();
