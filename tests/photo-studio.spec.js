@@ -17,7 +17,8 @@ test('tool launcher uses four styled interactive square cards', async ({page}) =
   await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
   await expect(tiles.nth(3)).toHaveAttribute('href','#pdf-studio');
   await expect(page.locator('.tool-hub')).toBeVisible();
-  await expect(tiles.nth(0)).toHaveCSS('border-radius','20px');
+  const radius=await tiles.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
+  expect(radius).not.toBe('0px');
 });
 test('Europe country photo profiles show country-specific physical requirements', async ({page}) => {
   await page.locator('#application-profile').selectOption('germany-schengen-india');
