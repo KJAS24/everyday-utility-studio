@@ -23,17 +23,17 @@ test.beforeEach(async ({page}, testInfo) => {
     tile?.click();
   },target);
 });
-test('tool launcher uses six styled interactive square cards', async ({page}) => {
-  const tiles=page.locator('.tool-launcher .tool-tile');
-  await expect(tiles).toHaveCount(6);
-  await expect(tiles.nth(0)).toHaveAttribute('href','#application-guide');
-  await expect(tiles.nth(1)).toHaveAttribute('href','#photo-resizer');
-  await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
-  await expect(tiles.nth(3)).toHaveAttribute('href','#pdf-studio');
-  await expect(tiles.nth(4)).toHaveAttribute('href','#business-assistant');
-  await expect(tiles.nth(5)).toHaveAttribute('href','#finance-planner');
+test('homepage presents three workspaces with document tools grouped together', async ({page}) => {
+  const docs=page.locator('.tool-category-documents .tool-tile');
+  await expect(docs).toHaveCount(4);
+  await expect(docs.nth(0)).toHaveAttribute('href','#application-guide');
+  await expect(docs.nth(1)).toHaveAttribute('href','#photo-resizer');
+  await expect(docs.nth(2)).toHaveAttribute('href','#signature-studio');
+  await expect(docs.nth(3)).toHaveAttribute('href','#pdf-studio');
+  await expect(page.locator('.tool-category-feature.tile-business')).toHaveAttribute('href','#business-assistant');
+  await expect(page.locator('.tool-category-feature.tile-finance')).toHaveAttribute('href','#finance-planner');
   await expect(page.locator('.tool-hub')).toBeVisible();
-  const radius=await tiles.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
+  const radius=await docs.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
   expect(radius).not.toBe('0px');
 });
 test('Europe country photo profiles show country-specific physical requirements', async ({page}) => {
