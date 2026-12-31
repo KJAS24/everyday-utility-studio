@@ -41,6 +41,13 @@ test('compression respects a feasible maximum size', async ({page}) => {
   expect(bytes).toBeLessThanOrEqual(40*1024);
   expect(sizeText).toContain('KB');
 });
+test('excessive output pixel count is rejected before canvas allocation', async ({page}) => {
+  await page.locator('#file').setInputFiles(await pngFixture(page));
+  await page.locator('#width').fill('12000');await page.locator('#height').fill('12000');
+  await page.locator('#process').click();
+  await expect(page.locator('#message')).toContainText('maximum 20 megapixels');
+  await expect(page.locator('#download')).toBeDisabled();
+});
 test('invalid size limit is reported without a download', async ({page}) => {
   await page.locator('#file').setInputFiles(await pngFixture(page));
   await page.locator('#maxkb').fill('2');await page.locator('#process').click();
