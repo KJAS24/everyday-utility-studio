@@ -17,5 +17,11 @@ Open `index.html` in a modern browser, or run `python3 -m http.server 4173` and 
 ## Privacy
 No files are uploaded or retained by this application. Avoid adding analytics or error-reporting integrations that could capture file contents or metadata.
 
+## Browser safety limits
+- Photo input: maximum 25 MB and 40 megapixels after browser decode.
+- Photo output: maximum 20 megapixels.
+- Imported signature image: maximum 10 MB and 20 megapixels after browser decode.
+- These limits reduce the risk of excessive browser memory use; device capabilities still vary.
+
 ## Release status
-Prototype foundation. Browser compatibility, large-file behaviour, exact file-size targeting and mobile testing are still release gates.
+Photo resizing/compression and signature preparation are covered by automated desktop and mobile-emulation tests. Official application-specific presets and PDF tools are not yet implemented. Mobile emulation is not a substitute for physical-device testing.
