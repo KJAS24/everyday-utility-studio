@@ -12,11 +12,11 @@ test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
   if (title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history')) return;
-  const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf' :
-    title.includes('signature') || title.includes('mobile layout') ? 'signature' :
+  const target = title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
+    title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
     title.includes('application') || title.includes('europe') || title.includes('european') ||
-    title.includes('visa') || title.includes('dimension labels') || title.includes('asean') ||
-    title.includes('australia') || title.includes('disclaimer') ? 'application-guide' : 'photo';
+    title.includes('visa') || title.includes('asean') || title.includes('australia') ||
+    title.includes('disclaimer') ? 'application-guide' : 'photo-resizer';
   await page.locator('.tool-tile').evaluateAll((tiles,id) => {
     const tile=tiles.find(el=>el.getAttribute('href')==='#'+id);
     tile?.click();
