@@ -226,6 +226,20 @@ test('images to PDF creates one page per image', async ({page}) => {
   await page.locator('#pdf-images-run').click();
   await expect(page.locator('#pdf-image-status')).toContainText('Created a 2-page PDF');
 });
+
+test('images to PDF enforces a combined decoded-pixel safety limit', async ({page}) => {
+  await page.locator('#pdf-image-files').setInputFiles([
+    await pngFixture(page,200,100),
+    {...await pngFixture(page,200,100),name:'second.png'}
+  ]);
+  await page.evaluate(() => {
+    let index=0;
+    window.createImageBitmap=async()=>({width:index++===0?4000:3000,height:10000,close(){}});
+  });
+  await page.locator('#pdf-images-run').click();
+  await expect(page.locator('#pdf-image-status')).toContainText('60-megapixel combined safety limit');
+});
+
 test('PDF re-save reports the actual size and does not promise compression', async ({page}) => {
   await page.locator('#pdf-opt-file').setInputFiles(await pdfFixture(page,['A small test PDF']));
   await expect(page.locator('#pdf-opt-meta')).toContainText('1 pages');
@@ -249,4 +263,7 @@ test('PDF raster compression requires informed consent and reports actual size',
   await expect(page.locator('#pdf-compress-status')).toContainText('Created 2 rasterised pages', {timeout:15000});
   await expect(page.locator('#pdf-compress-status')).toContainText('Original:');
   await expect(page.locator('#pdf-compress-status')).toContainText('searchable text');
+  const statusText=await page.locator('#pdf-compress-status').innerText();
+  if(statusText.includes('not downloaded because it is not smaller')) await expect(page.locator('#pdf-compress-status')).toContainText('Try a lower resolution');
+  else await expect(page.locator('#pdf-compress-status')).toContainText('Download started');
 });
