@@ -9,6 +9,16 @@ async function pngFixture(page, width=1200, height=800) {
   return {name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')};
 }
 test.beforeEach(async ({page}) => { await page.goto('/'); });
+test('tool launcher uses four styled interactive square cards', async ({page}) => {
+  const tiles=page.locator('.tool-launcher .tool-tile');
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.nth(0)).toHaveAttribute('href','#application-guide');
+  await expect(tiles.nth(1)).toHaveAttribute('href','#photo-resizer');
+  await expect(tiles.nth(2)).toHaveAttribute('href','#signature-studio');
+  await expect(tiles.nth(3)).toHaveAttribute('href','#pdf-studio');
+  await expect(page.locator('.tool-hub')).toBeVisible();
+  await expect(tiles.nth(0)).toHaveCSS('border-radius','20px');
+});
 test('application guide shows source-backed UPSC requirements', async ({page}) => {
   await expect(page.locator('#application-details')).toContainText('20 KB');
   await expect(page.locator('#application-details')).toContainText('300 KB');
