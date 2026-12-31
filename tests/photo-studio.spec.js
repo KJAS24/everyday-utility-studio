@@ -238,3 +238,15 @@ test('PDF Studio enforces per-file size limit before parsing', async ({page}) =>
   await expect(page.locator('#pdf-edit-status')).toContainText('no larger than 25 MB');
   await expect(page.locator('#pdf-extract-run')).toBeDisabled();
 });
+
+test('PDF raster compression requires informed consent and reports actual size', async ({page}) => {
+  await expect.poll(()=>page.evaluate(()=>!!window.pdfjsLib)).toBe(true);
+  await page.locator('#pdf-compress-file').setInputFiles(await pdfFixture(page,['Searchable source text','Second page']));
+  await expect(page.locator('#pdf-compress-run')).toBeDisabled();
+  await page.locator('#pdf-compress-confirm').check();
+  await expect(page.locator('#pdf-compress-run')).toBeEnabled();
+  await page.locator('#pdf-compress-run').click();
+  await expect(page.locator('#pdf-compress-status')).toContainText('Created 2 rasterised pages', {timeout:15000});
+  await expect(page.locator('#pdf-compress-status')).toContainText('Original:');
+  await expect(page.locator('#pdf-compress-status')).toContainText('searchable text');
+});
