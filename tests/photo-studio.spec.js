@@ -779,3 +779,21 @@ test('Finance Planner SIP schedules stay separate from actual transactions and s
   await page.locator('.finance-nav a[href="#finance-investments"]').click();
   await expect(page.locator('#finance-sip-list')).toContainText('SIP Test Fund');
 });
+
+test('Finance Planner calculates XIRR only from dated ledger cash flows and current valuation', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
+  await page.locator('#holding-name').fill('XIRR Test Fund');
+  await page.locator('#holding-invested').fill('10000');
+  await page.locator('#holding-current').fill('12000');
+  await page.locator('#holding-date').fill('2025-01-01');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await page.locator('#transaction-holding').selectOption({label:'XIRR Test Fund'});
+  await page.locator('#transaction-type').selectOption('purchase');
+  await page.locator('#transaction-date').fill('2025-01-01');
+  await page.locator('#transaction-amount').fill('10000');
+  await page.locator('#finance-transaction-form button[type="submit"]').click();
+  await expect(page.locator('#finance-xirr-total')).toContainText('% p.a.');
+  await expect(page.locator('#finance-xirr-total')).not.toContainText('Not enough');
+});
