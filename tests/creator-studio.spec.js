@@ -32,10 +32,9 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-image-upload').setInputFiles({name:'sample.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
     await expect(page.locator('.creator-layer-item')).toHaveCount(1);
     await expect(page.locator('#creator-layer-selection')).toContainText('sample.svg');
-    await page.locator('#creator-layer-size').fill('120');
-    await page.locator('#creator-layer-size').dispatchEvent('change');
-    await page.locator('#creator-add-text').click();
+    await page.locator('#creator-layer-size').evaluate(el => { el.value='120'; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); });
     page.once('dialog', dialog => dialog.accept('Hello canvas'));
+    await page.locator('#creator-add-text').click();
     await expect(page.locator('.creator-layer-item')).toHaveCount(2);
     await page.locator('#creator-add-shape').click();
     await expect(page.locator('.creator-layer-item')).toHaveCount(3);
