@@ -138,13 +138,16 @@
   $("creator-undo").addEventListener("click",()=>restoreHistory(historyIndex-1));
   $("creator-redo").addEventListener("click",()=>restoreHistory(historyIndex+1));
   canvas.addEventListener("pointerdown",e=>{
-    const p=canvasPoint(e), selected=layers.find(x=>x.id===selectedLayer);
-    if(selected){
-      const hx=selected.x+selected.w*selected.scale,hy=selected.y+selected.h*selected.scale;
-      const hitRadius=Math.max(48,canvas.width*.045);
+    const p=canvasPoint(e);
+    const selected=layers.find(x=>x.id===selectedLayer);
+    const hitLayer=selected||[...layers].reverse().find(x=>layerHit(x,p.x,p.y));
+    if(hitLayer){
+      const hx=hitLayer.x+hitLayer.w*hitLayer.scale,hy=hitLayer.y+hitLayer.h*hitLayer.scale;
+      const hitRadius=Math.max(64,canvas.width*.06);
       if(p.x>=hx-hitRadius&&p.x<=hx+hitRadius&&p.y>=hy-hitRadius&&p.y<=hy+hitRadius){
-        drag={mode:"resize",id:selected.id,originScale:selected.scale,originDistance:Math.hypot(p.x-selected.x,p.y-selected.y),originX:selected.x,originY:selected.y};
-        canvas.setPointerCapture(e.pointerId);return;
+        selectedLayer=hitLayer.id;
+        drag={mode:"resize",id:hitLayer.id,originScale:hitLayer.scale,originDistance:Math.hypot(p.x-hitLayer.x,p.y-hitLayer.y),originX:hitLayer.x,originY:hitLayer.y};
+        canvas.setPointerCapture(e.pointerId);renderLayerList();return;
       }
     }
     const layer=[...layers].reverse().find(x=>layerHit(x,p.x,p.y));
