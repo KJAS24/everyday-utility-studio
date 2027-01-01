@@ -960,3 +960,25 @@ test('Finance Planner monthly budget keeps planned amounts separate from actual 
   await expect(page.locator('#finance-budget-list')).toContainText('Food');
   await expect(page.locator('#finance-budget-list')).toContainText('₹15,000');
 });
+
+test('Finance Planner salary build-up and capital deployment scenarios calculate from entered assumptions', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-simulator"]').click();
+  await page.locator('#salary-current').fill('100000');
+  await page.locator('#salary-increment').fill('10');
+  await page.locator('#salary-years').fill('2');
+  await page.locator('#salary-bonus').fill('50000');
+  await expect(page.locator('#salary-projected-monthly')).toContainText('₹1,21,000');
+  await expect(page.locator('#salary-projected-annual')).toContainText('₹15,02,000');
+  await page.locator('#capital-available').fill('1000000');
+  await page.locator('#capital-cash').fill('20');
+  await page.locator('#capital-equity').fill('40');
+  await page.locator('#capital-debt').fill('30');
+  await page.locator('#capital-property').fill('10');
+  await expect(page.locator('#capital-total-percent')).toHaveText('100.0%');
+  await expect(page.locator('#capital-allocation-breakdown')).toContainText('₹4,00,000');
+  await page.locator('#capital-equity').fill('50');
+  await expect(page.locator('#capital-total-percent')).toHaveText('110.0%');
+  await expect(page.locator('#capital-plan-note')).toContainText('exceeds');
+});
