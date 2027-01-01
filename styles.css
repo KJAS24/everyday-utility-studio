@@ -251,3 +251,5 @@
  .finance-workspace #finance-overview>.finance-summary-grid:not(.finance-chart-grid) .panel{min-height:0}
  .finance-workspace .finance-basic-entry .finance-form-grid{grid-template-columns:1fr 1fr}
 }
+
+.finance-investment-activity{display:grid;gap:10px;padding:12px 0 4px}.finance-activity-month{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;font-size:11px}.finance-activity-month>strong{font-size:11px;font-variant-numeric:tabular-nums}.finance-activity-bars{display:grid;gap:4px}.finance-activity-track{height:7px;border-radius:99px;background:#edf1ef;overflow:hidden}.finance-activity-track i{display:block;height:100%;min-width:0;border-radius:inherit}.finance-activity-purchase{background:#477eb5}.finance-activity-inflow{background:#d49a42}.finance-activity-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:11px}.finance-activity-legend span{display:inline-flex;align-items:center;gap:6px}.finance-activity-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
