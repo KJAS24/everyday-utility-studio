@@ -1029,3 +1029,19 @@ test('Everyday Utilities supports recurring monthly entries, deletion and JSON b
   await expect(page.locator('#eu-month-expense')).toHaveText('₹1,200');
   await expect(page.locator('#eu-entry-list')).toContainText('Internet plan');
 });
+
+
+test('Everyday Utilities pricing calculator calculates margin, markup and break-even', async ({page}) => {
+  await page.goto('/#everyday-utilities');
+  await page.locator('#calc-unit-cost').fill('100');
+  await page.locator('#calc-unit-price').fill('150');
+  await page.locator('#calc-fixed-cost').fill('25000');
+  await page.locator('#calc-monthly-volume').fill('700');
+  await expect(page.locator('#calc-contribution')).toHaveText('₹50.00');
+  await expect(page.locator('#calc-margin')).toHaveText('33.3%');
+  await expect(page.locator('#calc-markup')).toHaveText('50.0%');
+  await expect(page.locator('#calc-breakeven')).toHaveText('500 units');
+  await expect(page.locator('#calc-result')).toHaveText('₹10,000.00');
+  await page.locator('#calc-unit-price').fill('90');
+  await expect(page.locator('#calc-breakeven')).toHaveText('Not reachable');
+});
