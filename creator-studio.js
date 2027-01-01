@@ -65,6 +65,8 @@
     ctx.fillStyle = s.accent; ctx.fillRect(margin,h-margin*1.08,w-margin*2,Math.max(2,short*.003));
     if (s.footer.trim()) drawText(s.footer,margin,h-margin*.83,w-margin*2,"700 "+Math.round(short*.022)+"px "+fontFamily(s.font),s.text,Math.round(short*.03),1);
     ctx.fillStyle = s.text; ctx.globalAlpha=.48; ctx.font="700 "+Math.round(short*.012)+"px "+fontFamily(s.font);ctx.textBaseline="bottom";ctx.fillText(s.template.toUpperCase()+" · CREATOR STUDIO",margin,h-margin*.35);ctx.globalAlpha=1;
+    document.querySelectorAll("[data-format]").forEach(button=>{const active=button.dataset.format===s.format;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+    document.querySelectorAll("[data-template]").forEach(button=>{const active=button.dataset.template===s.template;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
   }
   function downloadBlob(blob, name) { const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000); }
   function readProjects() { try { const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); return Array.isArray(x)?x:[]; } catch { return []; } }
@@ -105,6 +107,8 @@
     $("creator-brief").textContent=brief;$("creator-copy-brief").disabled=false;
   }
   ["creator-format","creator-template","creator-title","creator-subtitle","creator-footer","creator-background","creator-accent","creator-text","creator-font"].forEach(id=>$(id).addEventListener("input",render));
+  document.querySelectorAll("[data-format]").forEach(button=>button.addEventListener("click",()=>{$("creator-format").value=button.dataset.format;render();}));
+  document.querySelectorAll("[data-template]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.template; $("creator-template").value=key;const d=defaults[key];$("creator-title").value=d[0];$("creator-subtitle").value=d[1];render();}));
   $("creator-template").addEventListener("change",()=>{const d=defaults[value("creator-template")];$("creator-title").value=d[0];$("creator-subtitle").value=d[1];render();});
   $("creator-export").addEventListener("click",()=>canvas.toBlob(blob=>{if(blob){downloadBlob(blob,safeName(value("creator-title"))+".png");$("creator-design-status").textContent="PNG exported. Check your downloads."; }else $("creator-design-status").textContent="PNG export failed in this browser.";},"image/png"));
   $("creator-save").addEventListener("click",saveProject);
