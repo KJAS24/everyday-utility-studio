@@ -604,6 +604,45 @@ test('Finance Planner Basic quick entry updates dashboard and remains available 
   await expect(page.locator('#finance-record-list')).toContainText('monthly');
 });
 
+test('Finance Planner transaction ledger persists and version 3 backup restores editable data', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('#holding-name').fill('Balanced Fund');
+  await page.locator('#holding-invested').fill('50000');
+  await page.locator('#holding-current').fill('54000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await page.locator('#transaction-holding').selectOption({label:'Balanced Fund'});
+  await page.locator('#transaction-type').selectOption('purchase');
+  await page.locator('#transaction-date').fill('2026-04-15');
+  await page.locator('#transaction-amount').fill('5000');
+  await page.locator('#transaction-units').fill('25');
+  await page.locator('#transaction-nav').fill('200');
+  await page.locator('#transaction-notes').fill('Monthly SIP');
+  await page.locator('#finance-transaction-form button[type="submit"]').click();
+  await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
+  await page.reload();
+  await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
+  const backup=await page.evaluate(()=>localStorage.getItem('everyday-utility-finance-v1'));
+  const parsed=JSON.parse(backup);
+  expect(parsed.version).toBe(3);
+  expect(parsed.transactions).toHaveLength(1);
+  expect(parsed.transactions[0].amountPaise).toBe(500000);
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#finance-export').click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/finance-planner-backup-.*\.json$/);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.evaluate(()=>localStorage.removeItem('everyday-utility-finance-v1'));
+  await page.reload();
+  await expect(page.locator('#finance-transaction-list')).not.toContainText('Monthly SIP');
+  await page.locator('#finance-import-file').setInputFiles({name:'finance-backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
+  await expect(page.locator('#finance-data-status')).toContainText('Backup restored successfully');
+  await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
+  await page.reload();
+  await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
+  await expect(page.locator('#finance-holding-list')).toContainText('Balanced Fund');
+});
+
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
