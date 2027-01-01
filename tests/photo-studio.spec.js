@@ -486,6 +486,24 @@ test('Personal Finance Planner records update dashboard totals and persist local
   await expect(page.locator('#finance-record-count')).toContainText('4 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
 });
+test('Finance Planner includes property rent and owner expenses in monthly cash flow without changing property net worth', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-properties"]').click();
+  await page.locator('#property-name').fill('Rental apartment');
+  await page.locator('#property-cost').fill('5000000');
+  await page.locator('#property-value').fill('6000000');
+  await page.locator('#property-rent').fill('25000');
+  await page.locator('#property-expenses').fill('5000');
+  await page.locator('#property-outstanding').fill('1000000');
+  await page.locator('#finance-property-form button[type="submit"]').click();
+  await expect(page.locator('#finance-income')).toContainText('₹25,000');
+  await expect(page.locator('#finance-expenses')).toContainText('₹5,000');
+  await expect(page.locator('#finance-surplus')).toContainText('₹20,000');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹50,00,000');
+  await expect(page.locator('#finance-breakdown')).toContainText('Rental income');
+  await expect(page.locator('#finance-breakdown')).toContainText('Property operating expenses');
+});
 test('Personal Finance Planner simulator responds to changed assumptions', async ({page}) => {
   await page.locator('.finance-nav a[href="#finance-simulator"]').click();
   const result=page.locator('#finance-future-value');
