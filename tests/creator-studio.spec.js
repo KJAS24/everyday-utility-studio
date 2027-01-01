@@ -12,7 +12,7 @@ test.describe('Creator Studio foundation', () => {
     await expect(canvas).toHaveAttribute('width', '1080');
     await page.locator('#creator-format').selectOption('portrait');
     await expect(canvas).toHaveAttribute('height', '1920');
-    await expect(page.locator('#creator-dimensions')).toContainText('1080 × 1,920');
+    await expect(page.locator('#creator-dimensions')).toContainText('1,080 × 1,920');
   });
 
   test('updates the design preview when the heading changes', async ({ page }) => {
