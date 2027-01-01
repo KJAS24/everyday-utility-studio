@@ -89,3 +89,9 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Design Studio, the platform adapter, collage maker and carousel slides share PNG, JPEG and WebP export choices.
 - PNG is lossless; JPEG and WebP use the adjustable quality slider. The browser-reported output MIME type determines the downloaded extension, with a PNG fallback if a requested encoder is unavailable.
 - JPEG is opaque; WebP can preserve transparency where the exported canvas contains it. Quality and encoding support vary by browser.
+
+
+## Creator Studio — graphic shape library
+- Add rectangles, rounded rectangles, circles, triangles, diamonds, stars, lines, arrows and speech bubbles as independent editable layers.
+- Shape layers can be selected, moved, resized, recoloured, duplicated, reordered, saved and exported with the design.
+- Shapes are drawn locally with Canvas; no external icon or stock-asset dependency is required.
