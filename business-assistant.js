@@ -3,10 +3,11 @@
   const items = $('biz-items');
   if (!items) return;
   const money = value => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(value);
+  const localDateString = (date=new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
   const safe = value => String(value || '').trim();
   const text = (id,value,fallback='') => { $(id).textContent=safe(value)||fallback; };
   const dateInput=$('biz-date');
-  if(dateInput&&!dateInput.value)dateInput.value=new Date().toISOString().slice(0,10);
+  if(dateInput&&!dateInput.value)dateInput.value=localDateString();
   const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
   function addItem(description='',hsn='',quantity='1',unit='Nos',rate='0',gst='18'){
     const row=document.createElement('div');row.className='business-item';
