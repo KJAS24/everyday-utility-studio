@@ -195,3 +195,5 @@
 .creator-layer-edit-grid button#creator-image-auto{border-color:#5c6f91;background:#1d2b3e}
 .creator-layer-edit-grid button#creator-image-reset{border-color:#655c7e;background:#292438}
 .creator-layer-edit-grid button:disabled{opacity:.38;cursor:not-allowed}
+
+.creator-layer-edit-grid select#creator-image-crop-ratio{grid-column:2;min-width:0}

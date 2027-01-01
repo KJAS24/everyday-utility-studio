@@ -69,4 +69,5 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Image-layer filter presets: original, black and white, sepia, vintage, soft fade, cool tone and dramatic.
 - Manual warmth, colour tint, soft blur and vignette controls alongside brightness, contrast and saturation.
 - One-click local auto-enhance baseline, reset adjustments, 90-degree rotation buttons, free rotation and horizontal/vertical flips.
+- Crop ratios for square, portrait, Story, landscape and 3:2 photo layouts, with horizontal and vertical crop positioning.
 - Image adjustments are stored with the project layer and exported through the normal PNG workflow. Processing remains local; no AI or cloud service is used.

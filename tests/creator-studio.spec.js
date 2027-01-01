@@ -361,4 +361,17 @@ test.describe('Creator Studio foundation', () => {
     expect(saved.vignette).toBe(0);
   });
 
+  test('supports crop aspect ratios and focal positioning', async ({ page }) => {
+    await page.locator('#creator-image-upload').setInputFiles({name:'crop-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await page.locator('#creator-image-crop-ratio').selectOption('portrait');
+    await expect(page.locator('#creator-image-fit')).toHaveValue('cover');
+    await page.locator('#creator-image-crop-x').fill('20');
+    await page.locator('#creator-image-crop-y').fill('70');
+    await expect(page.locator('#creator-image-crop-x')).toHaveValue('20');
+    await expect(page.locator('#creator-image-crop-y')).toHaveValue('70');
+    await page.locator('#creator-image-crop-ratio').selectOption('story');
+    await expect(page.locator('#creator-image-crop-ratio')).toHaveValue('story');
+    await page.locator('#creator-image-preset').selectOption('auto');
+    await expect(page.locator('#creator-image-preset')).toHaveValue('auto');
+  });
 });
