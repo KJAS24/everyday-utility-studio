@@ -797,3 +797,15 @@ test('Finance Planner calculates XIRR only from dated ledger cash flows and curr
   await expect(page.locator('#finance-xirr-total')).toContainText('% p.a.');
   await expect(page.locator('#finance-xirr-total')).not.toContainText('Not enough');
 });
+
+test('Finance Planner dashboard keeps net worth prominent and KPI cards responsive', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await expect(page.locator('#finance-net-worth')).toBeVisible();
+  const primary=page.locator('#finance-net-worth').locator('xpath=ancestor::article');
+  await expect(primary).toHaveClass(/finance-primary/);
+  await expect(page.locator('#finance-xirr-total')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#finance-net-worth')).toBeVisible();
+  const span=await primary.evaluate(el=>getComputedStyle(el).gridColumnStart);
+  expect(span).toBe('span 2');
+});
