@@ -464,6 +464,7 @@ test('Business Assistant supports no-GST treatment without adding tax', async ({
 });
 
 test('Personal Finance Planner records update dashboard totals and persist locally', async ({page}) => {
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
   await expect(page.locator('#finance-planner')).toBeVisible();
   await expect(page.locator('#finance-net-worth')).toContainText('₹0');
   const add=async(type,name,amount)=>{
@@ -486,6 +487,7 @@ test('Personal Finance Planner records update dashboard totals and persist local
   await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
 });
 test('Personal Finance Planner simulator responds to changed assumptions', async ({page}) => {
+  await page.locator('.finance-nav a[href="#finance-simulator"]').click();
   const result=page.locator('#finance-future-value');
   const initial=await result.textContent();
   await page.locator('#finance-years').fill('15');
@@ -499,6 +501,7 @@ test('Personal Finance Planner remains within a mobile viewport', async ({page},
 });
 
 test('Personal Finance Planner includes recurring monthly income in the current cash-flow summary', async ({page}) => {
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
   const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);
   const startDate=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   await page.locator('#finance-type').selectOption('income');
@@ -607,6 +610,7 @@ test('Finance Planner Basic quick entry updates dashboard and remains available 
 test('Finance Planner transaction ledger persists and version 3 backup restores editable data', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
   await page.locator('#holding-name').fill('Balanced Fund');
   await page.locator('#holding-invested').fill('50000');
   await page.locator('#holding-current').fill('54000');
@@ -646,6 +650,7 @@ test('Finance Planner transaction ledger persists and version 3 backup restores 
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
   await page.locator('#holding-name').fill('Index Fund');
   await page.locator('#holding-invested').fill('100000');
   await page.locator('#holding-current').fill('125000');
@@ -662,6 +667,7 @@ test('Finance Planner V2 adds investment holdings and calculates portfolio gains
 test('Finance Planner V2 tracks property value, rental yield and outstanding payment', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-properties"]').click();
   await page.locator('#property-name').fill('Rental flat');
   await page.locator('#property-cost').fill('20000000');
   await page.locator('#property-value').fill('25000000');
@@ -677,12 +683,14 @@ test('Finance Planner V2 tracks property value, rental yield and outstanding pay
 test('Finance Planner V2 saves goals and insurance policies locally and restores V2 backup', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-goals"]').click();
   await page.locator('#goal-name').fill('Home purchase');
   await page.locator('#goal-target').fill('30000000');
   await page.locator('#goal-current').fill('5000000');
   await page.locator('#goal-monthly').fill('100000');
   await page.locator('#finance-goal-form button[type="submit"]').click();
   await expect(page.locator('#finance-goal-list')).toContainText('16.7%');
+  await page.locator('.finance-nav a[href="#finance-protection"]').click();
   await page.locator('#policy-name').fill('Family health cover');
   await page.locator('#policy-cover').fill('2500000');
   await page.locator('#policy-premium').fill('30000');
@@ -698,9 +706,12 @@ test('Finance Planner V2 migrates existing V1 records without losing data', asyn
   await page.evaluate(() => localStorage.setItem('everyday-utility-finance-v1', JSON.stringify({version:1,records:[{id:'old-1',type:'asset',name:'Old savings',category:'Cash & deposits',amountPaise:12500000,date:'2026-12-01',recurrence:'once'}]})));
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
   await page.reload();
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
   await expect(page.locator('#finance-record-count')).toContainText('1 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹1,25,000');
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
   await page.locator('#holding-name').fill('New fund');
   await page.locator('#holding-invested').fill('10000');
   await page.locator('#holding-current').fill('11000');
