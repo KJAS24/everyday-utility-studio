@@ -73,7 +73,7 @@
     else if(sellerGstin&&!gstinPattern.test(sellerGstin))error='The supplier GSTIN format appears invalid. Check all 15 characters.';
     else if(customerGstin&&!gstinPattern.test(customerGstin))error='The customer GSTIN format appears invalid. Check all 15 characters.';
     else if(mode!=='none'&&rows.some(r=>r.gst>0)&&!sellerGstin)error='A supplier GSTIN is needed when preparing a GST-taxed tax invoice. If you are not GST-registered, choose No GST calculation.';
-    else if(mode==='inter'&&(!safe($('biz-place').value)||!/^\\d{2}$/.test(safe($('biz-place-code').value))))error='For inter-state GST, enter the place-of-supply state name and its two-digit state code.';
+    else if(mode==='inter'&&(!safe($('biz-place').value)||!/^\d{2}$/.test(safe($('biz-place-code').value))))error='For inter-state GST, enter the place-of-supply state name and its two-digit state code.';
     else if($('biz-due-date').value&&$('biz-date').value&&$('biz-due-date').value<$('biz-date').value)error='The due date / quotation validity date cannot be earlier than the document date.';
     if(error){saveStatus(error,true);return;}
     $('biz-status').hidden=true;window.print();
