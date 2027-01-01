@@ -13,6 +13,18 @@
     show(hub);
     if(home){show(hero);sections.forEach(hide);}
     else{hide(hero);hide(hub);sections.forEach(el=>el.id===valid?show(el):hide(el));}
+    const finance=document.getElementById('finance-planner');
+    if(valid==='finance-planner'){
+      const active=financeSections.includes(targetId)?targetId:'finance-overview';
+      financeSections.forEach(sectionId=>{
+        const section=document.getElementById(sectionId);
+        if(section)section.classList.toggle('finance-section-current',sectionId===active || (active==='finance-simulator'&&sectionId==='finance-goals'));
+      });
+      finance.querySelectorAll('.finance-nav a').forEach(link=>{
+        const selected=link.getAttribute('href')==='#'+active || (active==='finance-simulator'&&link.getAttribute('href')==='#finance-goals');
+        if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+      });
+    }
     if(valid==='application-guide')show(document.getElementById('document-disclaimer'));
     else hide(document.getElementById('document-disclaimer'));
     back.hidden=home;
