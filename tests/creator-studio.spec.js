@@ -177,6 +177,36 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('.creator-plan-card select')).toHaveValue('Published');
   });
 
+
+  test('shows local video trim and export controls', async ({ page }) => {
+    await expect(page.locator('#creator-video-file')).toBeVisible();
+    await expect(page.locator('#creator-video-export')).toBeDisabled();
+    await expect(page.locator('#creator-video-format')).toHaveValue('landscape');
+    await page.locator('#creator-video-format').selectOption('portrait');
+    await expect(page.locator('#creator-video-format')).toHaveValue('portrait');
+  });
+
+  test('imports audio locally and exports a trimmed WAV with fades', async ({ page }) => {
+    const sampleRate = 8000;
+    const samples = sampleRate / 2;
+    const wav = Buffer.alloc(44 + samples * 2);
+    wav.write('RIFF', 0); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVE', 8);
+    wav.write('fmt ', 12); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20);
+    wav.writeUInt16LE(1, 22); wav.writeUInt32LE(sampleRate, 24);
+    wav.writeUInt32LE(sampleRate * 2, 28); wav.writeUInt16LE(2, 32);
+    wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(samples * 2, 40);
+    for (let i = 0; i < samples; i++) wav.writeInt16LE(Math.round(Math.sin(i / 12) * 12000), 44 + i * 2);
+    await page.locator('#creator-audio-file').setInputFiles({name:'sample-tone.wav',mimeType:'audio/wav',buffer:wav});
+    await expect(page.locator('#creator-audio-export')).toBeEnabled({timeout:10000});
+    await expect(page.locator('#creator-audio-info')).toContainText('sample-tone.wav');
+    await page.locator('#creator-audio-fade-in').fill('0.1');
+    await page.locator('#creator-audio-fade-out').fill('0.1');
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#creator-audio-export').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('creator-audio-trimmed.wav');
+  });
+
   test('saves and restores a brand kit locally', async ({ page }) => {
     await page.locator('#brand-name').fill('Northstar Studio');
     await page.locator('#brand-primary').fill('#123456');
