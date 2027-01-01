@@ -48,6 +48,9 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Images are downscaled to a maximum 2,400-pixel edge and converted to WebP where supported before being attached to a project. Browser storage quotas still vary by device; save failures are reported and users should export PNGs/backups.
 - Content Studio creates structured briefs for social posts, carousels, short videos, blogs and promotional emails. Briefs can be moved into an editable writing desk with word/character counts, clipboard copy and plain-text export; it is a writing scaffold, not an AI generation service.
 - A lightweight content planner stores planned dates, channels and statuses locally in the browser.
+- Video Studio supports local video preview, in/out trimming, aspect-ratio selection and browser MediaRecorder WebM export where supported.
+- Audio & Podcast Studio supports local audio decoding, waveform preview, trim points, fade-in/fade-out and WAV export.
+- Media files are processed locally. Browser codec support, memory limits and export duration vary; the video editor is a lightweight clip tool, not a full multitrack nonlinear editor.
 - Brand Kit stores reusable brand details and colours locally in the browser.
 - Project Library stores up to 50 named design projects locally and supports JSON backup and restore (25 MB import safety limit).
 - No design files or project data are uploaded. Browser storage is device/browser-specific and is not cloud backup or cross-device sync.
