@@ -302,7 +302,9 @@ test.describe('Creator Studio foundation', () => {
         savedAt: '2027-01-01T00:00:00.000Z',
         data: { format: 'square', template: 'announcement', title: 'Restored title', subtitle: 'Restored copy', footer: '', background: '#e6f3ed', accent: '#176b62', text: '#172c3d', font: 'system' }
       }],
-      brand: { name: 'Northstar', tagline: '', primary: '#123456', secondary: '#abcdef', website: '' }
+      brand: { name: 'Northstar', tagline: '', primary: '#123456', secondary: '#abcdef', website: '' },
+      planner: [{ id: 'plan-1', title: 'Restored post', date: '2027-01-05', channel: 'LinkedIn', status: 'Ready' }],
+      carousel: [{ title: 'Restored slide one', body: 'A useful restored message.' }, { title: 'Restored slide two', body: 'A second point.' }]
     };
     await page.locator('#creator-restore-file').setInputFiles({
       name: 'backup.json',
@@ -311,6 +313,9 @@ test.describe('Creator Studio foundation', () => {
     });
     await expect(page.locator('#creator-project-list')).toContainText('Restored artwork');
     await expect(page.locator('#creator-library-status')).toContainText('Backup restored');
+    await expect(page.locator('#creator-plan-list')).toContainText('Restored post');
+    await expect(page.locator('#creator-carousel-indicator')).toContainText('Slide 1 of 2');
+    await expect(page.locator('#creator-carousel-title')).toHaveValue('Restored slide one');
     await page.reload();
     await expect(page.locator('#brand-name')).toHaveValue('Northstar');
   });
