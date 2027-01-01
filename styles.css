@@ -299,3 +299,6 @@ header{height:66px}
 @media(max-width:850px){.hero{grid-template-columns:minmax(0,1fr) minmax(220px,.7fr);gap:24px}.hero-art{min-height:210px}}
 @media(max-width:680px){.wrap{padding:18px 16px}.hero{grid-template-columns:1fr;padding:14px 0 22px;gap:16px}.hero h1{font-size:clamp(36px,9vw,48px);letter-spacing:-1.7px}.hero p{font-size:14px}.hero-art{display:none}.hero-actions{margin-top:16px}.hero-proof{gap:9px 13px;margin-top:13px}.tool-hub{padding:17px}.tool-hub-heading{align-items:flex-start;gap:10px}.tool-hub-heading h2{font-size:23px}.tool-hub-heading p{font-size:12px}.hub-secure{font-size:10px;padding:6px 9px}.tool-category{padding:13px}.tool-category-tools .tool-tile{min-height:164px}}
 @media(prefers-reduced-motion:reduce){.hero-primary{transition:none}}
+
+.business-signature{display:grid;justify-items:end;gap:5px;margin:28px 0 8px;min-height:52px;color:#334155;font-size:12px}.business-signature strong{font-size:12px}.business-signature i{display:block;width:190px;border-top:1px solid #64748b;margin-top:18px}.business-signature span{font-weight:700}
+@media print{.business-signature{break-inside:avoid}}
