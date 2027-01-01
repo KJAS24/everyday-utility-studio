@@ -335,6 +335,41 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-project-list')).toContainText('No saved projects yet');
   });
 
+  test('adds editable watermarks and stickers and exports image frames and shadows', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
+    await page.locator('#creator-image-upload').setInputFiles({name:'framed-image.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await page.locator('#creator-frame-color').fill('#ffcc00');
+    await page.locator('#creator-frame-width').fill('12');
+    await page.locator('#creator-frame-radius').fill('24');
+    await page.locator('#creator-shadow-blur').fill('30');
+    await page.locator('#creator-shadow-x').fill('8');
+    await page.locator('#creator-shadow-y').fill('14');
+    await page.locator('#creator-shadow-opacity').fill('55');
+    await page.locator('#creator-shadow-opacity').dispatchEvent('change');
+    await page.locator('#creator-add-watermark').click();
+    await page.locator('#creator-dialog-value').fill('© Northstar');
+    await page.locator('#creator-dialog-confirm').click();
+    await expect(page.locator('#creator-layer-list')).toContainText('Watermark');
+    await page.locator('#creator-add-sticker').click();
+    await page.locator('#creator-dialog-value').fill('★');
+    await page.locator('#creator-dialog-confirm').click();
+    await expect(page.locator('#creator-layer-list')).toContainText('Sticker');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Frame and watermark test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers);
+    expect(saved[0].frameColor).toBe('#ffcc00');
+    expect(saved[0].frameWidth).toBe(12);
+    expect(saved[0].frameRadius).toBe(24);
+    expect(saved[0].shadowBlur).toBe(30);
+    expect(saved[0].shadowOpacity).toBe(55);
+    expect(saved.some(layer => layer.name === 'Watermark' && layer.opacity === 0.38)).toBeTruthy();
+    expect(saved.some(layer => layer.name === 'Sticker' && layer.text === '★')).toBeTruthy();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#creator-export').click();
+    expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
+  });
+
   test('collage maker imports, removes and exports a local multi-photo layout', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     const files = [1,2,3].map(n => ({name:'photo-'+n+'.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg.replace('#cc4422',n===1?'#cc4422':n===2?'#22aa88':'#3355cc'))}));
