@@ -141,6 +141,42 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-copy-brief')).toBeEnabled();
   });
 
+
+  test('turns a content brief into an editable draft and counts words', async ({ page }) => {
+    await page.locator('#creator-topic').fill('A new product launch');
+    await page.locator('#creator-audience').fill('Independent retailers');
+    await page.locator('#creator-outline').click();
+    await page.locator('#creator-use-brief').click();
+    await expect(page.locator('#creator-draft-title')).toHaveValue('A new product launch');
+    await expect(page.locator('#creator-draft-text')).toHaveValue(/A new product launch/);
+    await expect(page.locator('#creator-draft-count')).toContainText('words');
+    await page.locator('#creator-draft-text').fill('One two three four');
+    await expect(page.locator('#creator-draft-count')).toContainText('4 words');
+  });
+
+  test('exports a writing draft as a text file', async ({ page }) => {
+    await page.locator('#creator-draft-title').fill('Launch announcement');
+    await page.locator('#creator-draft-text').fill('We are pleased to announce a new service.');
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#creator-export-draft').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('launch-announcement.txt');
+  });
+
+  test('adds content to the local planner and updates its status', async ({ page }) => {
+    await page.locator('#creator-draft-title').fill('January launch post');
+    await page.locator('#creator-plan-channel').selectOption('LinkedIn');
+    await page.locator('#creator-plan-status').selectOption('Ready');
+    await page.locator('#creator-plan-add').click();
+    await expect(page.locator('#creator-plan-list')).toContainText('January launch post');
+    const status = page.locator('.creator-plan-card select');
+    await status.selectOption('Published');
+    await expect(status).toHaveValue('Published');
+    await page.reload();
+    await expect(page.locator('#creator-plan-list')).toContainText('January launch post');
+    await expect(page.locator('.creator-plan-card select')).toHaveValue('Published');
+  });
+
   test('saves and restores a brand kit locally', async ({ page }) => {
     await page.locator('#brand-name').fill('Northstar Studio');
     await page.locator('#brand-primary').fill('#123456');

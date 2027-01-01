@@ -112,3 +112,28 @@
 .creator-align-tools .button{font-size:9px;padding:6px 8px}
 .creator-layer-actions .button{white-space:normal}
 @media(max-width:680px){.creator-editor-dialog form{padding:16px}.creator-layer-edit-grid{grid-template-columns:66px 1fr}}
+
+/* Content writing desk and lightweight publishing planner */
+.creator-content-workbench{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.creator-content-workbench>.creator-panel{min-width:0}
+.creator-content-workbench h3{font-size:15px;margin:0 0 5px;color:#eef2f8}
+.creator-content-workbench .creator-section-head{margin:0 0 12px}
+.creator-content-workbench .creator-section-head p{font-size:11px;margin:4px 0 0;color:#94a1b2}
+.creator-content-workbench textarea{min-height:210px;resize:vertical;line-height:1.55}
+.creator-draft-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.creator-draft-meta>span{font-size:10px;color:#93a0b0}
+.creator-draft-meta>div{display:flex;gap:6px}
+.creator-draft-meta .button{font-size:10px;padding:7px 10px}
+.creator-planner-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.creator-planner-form .creator-field{margin:0}
+.creator-planner-form>.button{grid-column:1/-1}
+.creator-plan-list{display:grid;gap:7px;margin-top:12px;max-height:300px;overflow:auto}
+.creator-plan-card{border:1px solid #303a49;background:#10151d;border-radius:9px;padding:10px;display:grid;gap:8px}
+.creator-plan-card-head{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.creator-plan-card-head strong{font-size:11px;color:#e8edf5;overflow-wrap:anywhere}
+.creator-plan-card-head time{font-size:9px;color:#94a1b2;white-space:nowrap}
+.creator-plan-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.creator-plan-card select{background:#1b2430;border:1px solid #3a4657;border-radius:6px;color:#dce4ee;padding:5px;font:inherit;font-size:10px}
+.creator-plan-card .button{font-size:9px;padding:5px 8px}
+@media(max-width:760px){.creator-content-workbench{grid-template-columns:1fr}}
+@media(max-width:420px){.creator-planner-form{grid-template-columns:1fr}.creator-planner-form>.button{grid-column:auto}.creator-plan-card-head{display:grid}.creator-plan-card-head time{white-space:normal}}
