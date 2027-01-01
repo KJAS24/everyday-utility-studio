@@ -982,3 +982,48 @@ test('Finance Planner salary build-up and capital deployment scenarios calculate
   await expect(page.locator('#capital-total-percent')).toHaveText('110.0%');
   await expect(page.locator('#capital-plan-note')).toContainText('exceeds');
 });
+
+
+test('Everyday Utilities records income and expenses, updates monthly totals and supports editing', async ({page}) => {
+  await page.goto('/');
+  await page.locator('.tool-tile.tile-utilities').click();
+  await expect(page.locator('#everyday-utilities')).toBeVisible();
+  await page.locator('#eu-type').selectOption('income');
+  await page.locator('#eu-amount').fill('50000');
+  await page.locator('#eu-category').selectOption('Salary');
+  await page.locator('#eu-description').fill('Monthly salary');
+  await page.locator('#eu-entry-form button[type="submit"]').click();
+  await expect(page.locator('#eu-month-income')).toHaveText('₹50,000');
+  await page.locator('#eu-type').selectOption('expense');
+  await page.locator('#eu-amount').fill('1250');
+  await page.locator('#eu-category').selectOption('Food & groceries');
+  await page.locator('#eu-description').fill('Groceries');
+  await page.locator('#eu-entry-form button[type="submit"]').click();
+  await expect(page.locator('#eu-month-expense')).toHaveText('₹1,250');
+  await expect(page.locator('#eu-month-balance')).toHaveText('₹48,750');
+  await page.locator('#eu-entry-list button').filter({hasText:'Edit'}).last().click();
+  await page.locator('#eu-amount').fill('1500');
+  await page.locator('#eu-entry-form button[type="submit"]').click();
+  await expect(page.locator('#eu-month-expense')).toHaveText('₹1,500');
+  await expect(page.locator('#eu-entry-list tr')).toHaveCount(3);
+});
+
+test('Everyday Utilities supports recurring monthly entries, deletion and JSON backup restore', async ({page}) => {
+  await page.goto('/#everyday-utilities');
+  await page.locator('#eu-type').selectOption('expense');
+  await page.locator('#eu-amount').fill('1200');
+  await page.locator('#eu-category').selectOption('Utilities');
+  await page.locator('#eu-frequency').selectOption('recurring');
+  await page.locator('#eu-description').fill('Internet plan');
+  await page.locator('#eu-entry-form button[type="submit"]').click();
+  await expect(page.locator('#eu-month-expense')).toHaveText('₹1,200');
+  const backup=await page.evaluate(()=>localStorage.getItem('eus.everydayUtilities.ledger.v1'));
+  expect(JSON.parse(backup).entries).toHaveLength(1);
+  await page.locator('#eu-export-json').click();
+  await page.locator('#eu-entry-list button').filter({hasText:'Delete'}).click();
+  await expect(page.locator('#eu-entry-list')).toContainText('No transactions yet');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#eu-import-file').setInputFiles({name:'everyday-utilities-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'Everyday Utility Studio',module:'Everyday Utilities',version:1,entries:JSON.parse(backup).entries}))});
+  await expect(page.locator('#eu-month-expense')).toHaveText('₹1,200');
+  await expect(page.locator('#eu-entry-list')).toContainText('Internet plan');
+});
