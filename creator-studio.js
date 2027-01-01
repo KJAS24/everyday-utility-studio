@@ -177,7 +177,10 @@
         data[i+3]=Math.round(data[i+3]*keep);
       }
       workCtx.putImageData(pixels,0,0);
-      const result=work.toDataURL("image/png");
+      const resultBlob=await new Promise(resolve=>work.toBlob(resolve,"image/webp",.92));
+      if(!resultBlob)throw new Error("This browser could not encode the transparent result.");
+      if(resultBlob.size>8*1024*1024)throw new Error("The transparent result exceeds the 8 MB safety limit. Reduce the source image size and try again.");
+      const result=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(resultBlob);});
       if(!layer.originalDataUrl)layer.originalDataUrl=layer.dataUrl;
       layer.dataUrl=result;layer.backgroundRemoved=true;layer.backgroundKeyColor=key;layer.backgroundTolerance=tolerance;layer.backgroundSoftness=softness;
       imageCache.set(layer.id,await loadImage(result));pushHistory();render();renderLayerList();
