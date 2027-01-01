@@ -148,7 +148,7 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-outline').click();
     await page.locator('#creator-use-brief').click();
     await expect(page.locator('#creator-draft-title')).toHaveValue('A new product launch');
-    await expect(page.locator('#creator-draft-text')).toContainText('A new product launch');
+    await expect(page.locator('#creator-draft-text')).toHaveValue(/A new product launch/);
     await expect(page.locator('#creator-draft-count')).toContainText('words');
     await page.locator('#creator-draft-text').fill('One two three four');
     await expect(page.locator('#creator-draft-count')).toContainText('4 words');
