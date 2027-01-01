@@ -587,6 +587,29 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-title')).toHaveValue(initial);
   });
 
+  test('supports precise layer positioning and toggles smart snapping', async ({ page }) => {
+    await page.locator('#creator-add-text').click();
+    await page.locator('#creator-dialog-value').fill('Precisely positioned');
+    await page.locator('#creator-dialog-confirm').click();
+    await expect(page.locator('#creator-layer-x')).toBeEnabled();
+    await page.locator('#creator-layer-x').fill('240');
+    await page.locator('#creator-layer-x').dispatchEvent('change');
+    await expect(page.locator('#creator-layer-x')).toHaveValue('240');
+    await page.locator('#creator-layer-y').fill('180');
+    await page.locator('#creator-layer-y').dispatchEvent('change');
+    await expect(page.locator('#creator-layer-y')).toHaveValue('180');
+    await page.locator('#creator-snap-toggle').click();
+    await expect(page.locator('#creator-snap-toggle')).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('#creator-snap-toggle').click();
+    await expect(page.locator('#creator-snap-toggle')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Position test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
+    expect(saved.x).toBe(240);
+    expect(saved.y).toBe(180);
+  });
+
   test('supports crop aspect ratios and focal positioning', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'crop-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
