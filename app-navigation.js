@@ -2,7 +2,7 @@
   const hub=document.querySelector('.tool-hub');
   const hero=document.querySelector('.hero');
   const back=document.getElementById('workspace-back');
-  const views=['application-guide','photo-resizer','signature-studio','pdf-studio','business-assistant','finance-planner'];
+  const views=['application-guide','photo-resizer','signature-studio','pdf-studio','business-assistant','everyday-utilities','finance-planner'];
   const financeSections=['finance-overview','finance-investments','finance-properties','finance-records','finance-budget','finance-goals','finance-simulator','finance-protection','finance-data'];
   const sections=views.map(id=>document.getElementById(id)).filter(Boolean);
   const hide=el=>el&&el.classList.add('view-hidden');
