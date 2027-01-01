@@ -1044,3 +1044,23 @@ test('Business Assistant rejects a due date earlier than the issue date', async 
   await page.locator('#biz-print').click();
   await expect(page.locator('#biz-status')).toContainText('cannot be earlier than the document date');
 });
+
+
+test('Business Assistant uses the browser local calendar date for new documents and quote conversion', async ({page}) => {
+  const browser=page.context().browser();
+  const context=await browser.newContext({timezoneId:'Asia/Kolkata'});
+  const localPage=await context.newPage();
+  await localPage.clock.install({time:new Date('2027-01-01T01:00:00+05:30')});
+  await localPage.goto('/');
+  await localPage.locator('.tool-tile.tile-business').click();
+  await expect(localPage.locator('#biz-date')).toHaveValue('2027-01-01');
+  await localPage.locator('#biz-document-type').selectOption('Quotation');
+  await localPage.locator('#biz-convert-quotation').click();
+  await expect(localPage.locator('#biz-date')).toHaveValue('2027-01-01');
+  await context.close();
+});
+
+test('Business Assistant script URL is versioned after the validation release', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('script[src*="business-assistant.js"]')).toHaveAttribute('src', /20270101-3/);
+});
