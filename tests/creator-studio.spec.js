@@ -105,7 +105,7 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-align-h').click();
     await page.locator('#creator-align-v').click();
     await page.locator('#creator-layer-down').click();
-    await expect(page.locator('#creator-layer-selection')).toContainText('Accent shape copy');
+    await expect(page.locator('#creator-layer-selection')).toContainText('Rectangle copy');
     await page.locator('#creator-delete-layer').click();
     await expect(page.locator('.creator-layer-item')).toHaveCount(1);
   });
@@ -373,6 +373,24 @@ test.describe('Creator Studio foundation', () => {
     expect(saved.outlineColor).toBe('#112233');
     expect(saved.outlineWidth).toBe(3);
     const downloadPromise = page.waitForEvent('download');
+    await page.locator('#creator-export').click();
+    expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
+  });
+
+  test('adds reusable graphic shapes including stars, arrows and speech bubbles', async ({ page }) => {
+    for (const shape of ['star','arrow','speech','diamond','line']) {
+      await page.locator('#creator-shape-kind').selectOption(shape);
+      await page.locator('#creator-add-shape').click();
+    }
+    await expect(page.locator('#creator-layer-list')).toContainText('Star');
+    await expect(page.locator('#creator-layer-list')).toContainText('Arrow');
+    await expect(page.locator('#creator-layer-list')).toContainText('Speech bubble');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Shape library test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers);
+    expect(saved.filter(layer=>layer.type==='shape').map(layer=>layer.shape)).toEqual(['star','arrow','speech','diamond','line']);
+    const downloadPromise=page.waitForEvent('download');
     await page.locator('#creator-export').click();
     expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
   });
