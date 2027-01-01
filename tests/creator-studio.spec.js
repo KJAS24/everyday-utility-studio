@@ -631,7 +631,8 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-image-preset').selectOption('auto');
     await expect(page.locator('#creator-image-preset')).toHaveValue('auto');
   });
-});
+
+
 
 
   test('snaps a dragged layer to the artboard centre and updates its position', async ({ page }) => {
@@ -654,3 +655,4 @@ test.describe('Creator Studio foundation', () => {
     const actualX = Number(await page.locator('#creator-layer-x').inputValue());
     expect(Math.abs(actualX - expectedX)).toBeLessThanOrEqual(1);
   });
+});
