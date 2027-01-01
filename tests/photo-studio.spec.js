@@ -486,6 +486,37 @@ test('Personal Finance Planner records update dashboard totals and persist local
   await expect(page.locator('#finance-record-count')).toContainText('4 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
 });
+test('Finance Planner can edit investment holding valuations and property details without duplicating entries', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
+  await page.locator('#holding-name').fill('Index fund');
+  await page.locator('#holding-invested').fill('100000');
+  await page.locator('#holding-current').fill('110000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await page.getByRole('button',{name:'Edit holding Index fund'}).click();
+  await page.locator('#holding-current').fill('125000');
+  await page.locator('#holding-submit').click();
+  await expect(page.locator('#finance-holding-count')).toHaveText('1 holdings');
+  await expect(page.locator('#finance-holding-list')).toContainText('₹1,25,000');
+  await expect(page.locator('#finance-net-worth')).toContainText('₹1,25,000');
+  await page.locator('.finance-nav a[href="#finance-properties"]').click();
+  await page.locator('#property-name').fill('Rental home');
+  await page.locator('#property-cost').fill('4000000');
+  await page.locator('#property-value').fill('4500000');
+  await page.locator('#property-rent').fill('20000');
+  await page.locator('#finance-property-form button[type="submit"]').click();
+  await page.getByRole('button',{name:'Edit property Rental home'}).click();
+  await page.locator('#property-value').fill('4800000');
+  await page.locator('#property-rent').fill('22000');
+  await page.locator('#property-submit').click();
+  await expect(page.locator('#finance-property-count')).toHaveText('1 properties');
+  await expect(page.locator('#finance-property-list')).toContainText('₹48,00,000');
+  await expect(page.locator('#finance-income')).toContainText('₹22,000');
+  await page.reload();
+  await expect(page.locator('#finance-property-list')).toContainText('₹48,00,000');
+  await expect(page.locator('#finance-holding-list')).toContainText('₹1,25,000');
+});
 test('Finance Planner includes property rent and owner expenses in monthly cash flow without changing property net worth', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
