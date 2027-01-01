@@ -610,7 +610,30 @@ test.describe('Creator Studio foundation', () => {
     expect(saved.y).toBe(180);
   });
 
-  test('supports crop aspect ratios and focal positioning', async ({ page }) => {
+
+  test('snaps dragged layers to the artboard centre and keeps guides in a separate overlay', async ({ page }) => {
+    await page.locator('#creator-add-text').click();
+    await page.locator('#creator-dialog-value').fill('Snap to centre');
+    await page.locator('#creator-dialog-confirm').click();
+    await expect(page.locator('#creator-guides')).toHaveAttribute('aria-hidden', 'true');
+    const rect = await page.locator('#creator-canvas').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top, width: r.width, height: r.height };
+    });
+    const point = (x, y) => ({ x: rect.left + x / 1080 * rect.width, y: rect.top + y / 1080 * rect.height });
+    const start = point(140, 180);
+    const finish = point(550, 180);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(finish.x, finish.y, { steps: 5 });
+    await page.mouse.up();
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Snap test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
+    expect(saved.x).toBe(540);
+  });
+\n  test('supports crop aspect ratios and focal positioning', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'crop-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
     await page.locator('#creator-image-crop-ratio').selectOption('portrait');
