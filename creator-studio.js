@@ -54,9 +54,9 @@
     return lines;
   }
   function textLayerHeight(layer) {
-    const size = Math.max(18, layer.size * layer.scale);
+    const size = Math.max(18, layer.size);
     const font = (layer.weight || 800) + " " + size + "px " + fontFamily(layer.font || "system");
-    const lines = wrapLines(layer.text, Math.max(20, layer.w * layer.scale), font);
+    const lines = wrapLines(layer.text, Math.max(20, layer.w), font);
     return Math.max(size * 1.25, lines.length * size * (layer.lineHeight || 1.2));
   }
   function drawText(text, x, y, maxWidth, font, color, lineHeight, maxLines) {
