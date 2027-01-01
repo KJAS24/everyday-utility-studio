@@ -1047,11 +1047,13 @@ test('Business Assistant rejects a due date earlier than the issue date', async 
 
 
 test('Business Assistant uses the browser local calendar date for new documents and quote conversion', async ({page}) => {
+  await page.goto('/');
+  const startUrl=page.url();
   const browser=page.context().browser();
   const context=await browser.newContext({timezoneId:'Asia/Kolkata'});
   const localPage=await context.newPage();
   await localPage.clock.install({time:new Date('2027-01-01T01:00:00+05:30')});
-  await localPage.goto('/');
+  await localPage.goto(startUrl);
   await localPage.locator('.tool-tile.tile-business').click();
   await expect(localPage.locator('#biz-date')).toHaveValue('2027-01-01');
   await localPage.locator('#biz-document-type').selectOption('Quotation');
