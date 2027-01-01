@@ -47,6 +47,7 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Add-text and save-project flows use in-app dialogs rather than browser prompt pop-ups.
 - Images are downscaled to a maximum 2,400-pixel edge and converted to WebP where supported before being attached to a project. Browser storage quotas still vary by device; save failures are reported and users should export PNGs/backups.
 - Content Studio creates structured briefs for social posts, carousels, short videos, blogs and promotional emails. Briefs can be moved into an editable writing desk with word/character counts, clipboard copy and plain-text export; it is a writing scaffold, not an AI generation service.
+- A branded carousel builder creates up to 10 square slides, stores them locally and exports each slide as an individual PNG.
 - A lightweight content planner stores planned dates, channels and statuses locally in the browser.
 - Video Studio supports local video preview, in/out trimming, aspect-ratio selection and browser MediaRecorder WebM export where supported.
 - Audio & Podcast Studio supports local audio decoding, waveform preview, trim points, fade-in/fade-out and WAV export.
