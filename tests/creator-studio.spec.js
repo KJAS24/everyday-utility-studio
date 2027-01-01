@@ -633,7 +633,7 @@ test.describe('Creator Studio foundation', () => {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
     expect(saved.x).toBe(540);
   });
-\n  test('supports crop aspect ratios and focal positioning', async ({ page }) => {
+  test('supports crop aspect ratios and focal positioning', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'crop-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
     await page.locator('#creator-image-crop-ratio').selectOption('portrait');
