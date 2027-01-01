@@ -33,6 +33,23 @@
   <div class="creator-layer-workspace"><div class="creator-layer-list-wrap"><strong>Layers</strong><div id="creator-layer-list" class="creator-layer-list"><span class="creator-layer-empty">No added layers yet</span></div></div><div class="creator-layer-properties"><strong id="creator-layer-selection">No layer selected</strong><label for="creator-layer-size">Size</label><input id="creator-layer-size" type="range" min="10" max="180" value="70" disabled><div class="creator-layer-edit-grid"><label for="creator-layer-color">Colour</label><input id="creator-layer-color" type="color" value="#ffffff" disabled><label for="creator-layer-font">Font</label><select id="creator-layer-font" disabled><option value="system">Modern sans</option><option value="serif">Editorial serif</option><option value="rounded">Friendly rounded</option></select><label for="creator-layer-text-size">Text size</label><input id="creator-layer-text-size" type="range" min="18" max="180" value="64" disabled><label for="creator-image-fit">Image fit / crop</label><select id="creator-image-fit" disabled><option value="contain">Contain</option><option value="cover">Cover · crop edges</option><option value="stretch">Stretch</option></select><label for="creator-image-brightness">Brightness</label><input id="creator-image-brightness" type="range" min="50" max="150" value="100" disabled><label for="creator-image-contrast">Contrast</label><input id="creator-image-contrast" type="range" min="50" max="150" value="100" disabled><label for="creator-image-saturation">Saturation</label><input id="creator-image-saturation" type="range" min="0" max="200" value="100" disabled><label for="creator-image-rotation">Rotate</label><input id="creator-image-rotation" type="range" min="-180" max="180" value="0" disabled><button class="button secondary" id="creator-image-flip" type="button" disabled>Flip horizontally</button></div><div class="creator-align-tools"><span>Position</span><button class="button secondary" id="creator-align-h" type="button" disabled>Centre horizontally</button><button class="button secondary" id="creator-align-v" type="button" disabled>Centre vertically</button></div><span id="creator-layer-help">Drag a layer to move it. Drag its lower-right handle or use the size slider to resize.</span></div></div>
 </div><div class="creator-preview-foot"><span>PNG export · High resolution</span><span>Nothing is uploaded</span></div></section>
 </div>
+<section class="creator-panel creator-adapter-panel" id="platform-adapter">
+<div class="creator-section-head"><div><div class="eyebrow">FORMAT ADAPTER</div><h3>One design. Every platform.</h3><p>Turn the current artboard into platform-ready sizes without changing your original design. Choose how the design should fit each format.</p></div><span class="creator-local-tag">LOCAL EXPORT</span></div>
+<div class="creator-adapter-options">
+<div class="creator-adapter-presets" role="group" aria-label="Choose output formats">
+<label><input type="checkbox" value="instagram-square" checked><span><strong>Instagram post</strong><small>1080 × 1080</small></span></label>
+<label><input type="checkbox" value="instagram-portrait" checked><span><strong>Instagram portrait</strong><small>1080 × 1350</small></span></label>
+<label><input type="checkbox" value="story" checked><span><strong>Story / Reel</strong><small>1080 × 1920</small></span></label>
+<label><input type="checkbox" value="linkedin"><span><strong>LinkedIn post</strong><small>1200 × 627</small></span></label>
+<label><input type="checkbox" value="youtube"><span><strong>YouTube thumbnail</strong><small>1280 × 720</small></span></label>
+<label><input type="checkbox" value="pinterest"><span><strong>Pinterest pin</strong><small>1000 × 1500</small></span></label>
+</div>
+<div class="creator-adapter-controls">
+<div class="creator-field"><label for="creator-adapter-fit">Adaptation</label><select id="creator-adapter-fit"><option value="contain">Fit entire design · add background space</option><option value="cover">Fill frame · crop edges</option></select></div>
+<div class="creator-field"><label for="creator-adapter-background">Background for extra space</label><input id="creator-adapter-background" type="color" value="#10151d"></div>
+<div class="creator-adapter-actions"><button class="button" id="creator-adapter-export" type="button">↓ Export selected formats</button><button class="button secondary" id="creator-adapter-select-all" type="button">Select all</button><button class="button secondary" id="creator-adapter-clear" type="button">Clear</button></div>
+<p id="creator-adapter-status" class="creator-help" role="status" aria-live="polite">Your source artboard stays unchanged. Exports are created in this browser.</p>
+</div></div></section>
 </section>
 <section class="creator-section" id="content-studio">
 <div class="creator-section-head"><div><div class="eyebrow">02 · CONTENT STUDIO</div><h2>Shape the message</h2><p>Organise a content idea into a useful first draft. This is a structured writing aid, not an AI-generated copy service.</p></div></div>
@@ -74,5 +91,6 @@
 </main>
 <dialog id="creator-editor-dialog" class="creator-editor-dialog" aria-labelledby="creator-dialog-title"><form method="dialog" id="creator-editor-form"><div class="creator-dialog-head"><strong id="creator-dialog-title">Add text layer</strong><button type="button" id="creator-dialog-close" class="creator-dialog-close" aria-label="Close">×</button></div><label for="creator-dialog-value" id="creator-dialog-label">Text</label><input id="creator-dialog-value" maxlength="120" autocomplete="off"><div class="creator-dialog-actions"><button type="button" class="button secondary" id="creator-dialog-cancel">Cancel</button><button type="submit" class="button" id="creator-dialog-confirm">Add text</button></div></form></dialog>
 <footer>Creator Studio · Everyday Utility Studio · Early release foundation</footer>
-<script src="./creator-studio.js?v=20270101-7" defer></script>
+<script src="./creator-studio.js?v=20270101-8" defer></script>
+<script src="./creator-social-adapter.js?v=20270101-1" defer></script>
 </body></html>
