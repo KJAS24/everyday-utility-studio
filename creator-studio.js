@@ -57,7 +57,7 @@
   }
   function render() {
     const s = state(), [w,h] = formats[s.format];
-    canvas.width = w; canvas.height = h;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     $("creator-dimensions").textContent = w.toLocaleString() + " × " + h.toLocaleString() + " px";
     ctx.fillStyle = s.background; ctx.fillRect(0,0,w,h);
     const margin = w * .095, short = Math.min(w,h);
