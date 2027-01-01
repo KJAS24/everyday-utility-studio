@@ -631,4 +631,28 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-image-preset').selectOption('auto');
     await expect(page.locator('#creator-image-preset')).toHaveValue('auto');
   });
+
+
+
+
+  test('snaps a dragged layer to the artboard centre and updates its position', async ({ page }) => {
+    await page.locator('#creator-add-shape').click();
+    const canvas = page.locator('#creator-canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    const rect = await canvas.boundingBox();
+    const dims = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
+    const sx = rect.width / dims.width;
+    const sy = rect.height / dims.height;
+    const start = { x: rect.x + dims.width * 0.29 * sx, y: rect.y + dims.height * 0.28 * sy };
+    const targetCentreX = dims.width / 2;
+    const layerWidth = dims.width * 0.28;
+    const expectedX = targetCentreX - layerWidth / 2;
+    const deltaX = expectedX - dims.width * 0.15;
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + deltaX * sx, start.y, { steps: 8 });
+    await page.mouse.up();
+    const actualX = Number(await page.locator('#creator-layer-x').inputValue());
+    expect(Math.abs(actualX - expectedX)).toBeLessThanOrEqual(1);
+  });
 });
