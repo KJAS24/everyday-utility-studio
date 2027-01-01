@@ -336,6 +336,7 @@ test.describe('Creator Studio foundation', () => {
   });
 
   test('applies non-AI photo presets, touch-ups and persists them in saved image layers', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'touch-up.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
     await page.locator('#creator-image-preset').selectOption('vintage');
     await expect(page.locator('#creator-image-warmth')).toHaveValue('34');
@@ -362,6 +363,7 @@ test.describe('Creator Studio foundation', () => {
   });
 
   test('supports crop aspect ratios and focal positioning', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'crop-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
     await page.locator('#creator-image-crop-ratio').selectOption('portrait');
     await expect(page.locator('#creator-image-fit')).toHaveValue('cover');
