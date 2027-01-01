@@ -83,3 +83,9 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Text layers support multiline content, editable copy after creation, left/centre/right alignment, adjustable line spacing, opacity and outline styling.
 - Additional font families include monospace and cursive fallbacks; available typefaces depend on the device/browser.
 - Typography remains editable as a canvas layer and is saved with the local project. Text layout uses browser fonts, not embedded/licensed font files.
+
+
+## Creator Studio — image export formats
+- Design Studio, the platform adapter, collage maker and carousel slides share PNG, JPEG and WebP export choices.
+- PNG is lossless; JPEG and WebP use the adjustable quality slider. The browser-reported output MIME type determines the downloaded extension, with a PNG fallback if a requested encoder is unavailable.
+- JPEG is opaque; WebP can preserve transparency where the exported canvas contains it. Quality and encoding support vary by browser.

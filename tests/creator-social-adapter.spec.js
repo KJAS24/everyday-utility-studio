@@ -26,6 +26,17 @@ test.describe('Creator Studio platform adapter', () => {
     await expect(source).toHaveJSProperty('height', before.height);
   });
 
+  test('exports platform formats as JPEG using the shared quality setting', async ({ page }) => {
+    await page.locator('#creator-adapter-clear').click();
+    await page.locator('#platform-adapter input[value="instagram-square"]').check();
+    await page.locator('#creator-export-format').selectOption('jpeg');
+    await page.locator('#creator-export-quality').fill('68');
+    const downloadPromise=page.waitForEvent('download');
+    await page.locator('#creator-adapter-export').click();
+    expect((await downloadPromise).suggestedFilename()).toBe('creator-instagram-post.jpg');
+    await expect(page.locator('#creator-adapter-status')).toContainText('Done — 1 JPG formats exported');
+  });
+
   test('requires at least one selected format', async ({ page }) => {
     await page.locator('#creator-adapter-clear').click();
     await page.locator('#creator-adapter-export').click();

@@ -75,11 +75,12 @@
   $('creator-collage-clear').addEventListener('click',()=>{state.forEach(x=>URL.revokeObjectURL(x.url));state.length=0;renderThumbs();draw();status('Photos cleared. Choose new images to create another collage.');});
   $('creator-collage-export').addEventListener('click',()=>{
     if(!state.length)return;
+    const format=$('creator-export-format')?.value||'png',mime={png:'image/png',jpeg:'image/jpeg',webp:'image/webp'}[format]||'image/png',quality=format==='png'?undefined:Number($('creator-export-quality')?.value||90)/100;
     canvas.toBlob(blob=>{
-      if(!blob){status('This browser could not create the PNG. Try a smaller image set.');return;}
-      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='creator-collage.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      status('Collage exported as a 1200 × 1200 PNG.');
-    },'image/png');
+      if(!blob){status('This browser could not create the image. Try a smaller image set.');return;}
+      const ext=blob.type==='image/jpeg'?'jpg':blob.type==='image/webp'?'webp':'png',url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='creator-collage.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      status('Collage exported as a 1200 × 1200 '+ext.toUpperCase()+'.');
+    },mime,quality);
   });
   draw();status('Choose photos to start. Maximum six images; files are processed locally.');
   window.addEventListener('beforeunload',()=>state.forEach(x=>URL.revokeObjectURL(x.url)));
