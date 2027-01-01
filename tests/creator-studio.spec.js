@@ -377,6 +377,24 @@ test.describe('Creator Studio foundation', () => {
     expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
   });
 
+  test('adds reusable graphic shapes including stars, arrows and speech bubbles', async ({ page }) => {
+    for (const shape of ['star','arrow','speech','diamond','line']) {
+      await page.locator('#creator-shape-kind').selectOption(shape);
+      await page.locator('#creator-add-shape').click();
+    }
+    await expect(page.locator('#creator-layer-list')).toContainText('Star');
+    await expect(page.locator('#creator-layer-list')).toContainText('Arrow');
+    await expect(page.locator('#creator-layer-list')).toContainText('Speech bubble');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Shape library test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers);
+    expect(saved.filter(layer=>layer.type==='shape').map(layer=>layer.shape)).toEqual(['star','arrow','speech','diamond','line']);
+    const downloadPromise=page.waitForEvent('download');
+    await page.locator('#creator-export').click();
+    expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
+  });
+
   test('adds editable watermarks and stickers and exports image frames and shadows', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'framed-image.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
