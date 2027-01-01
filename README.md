@@ -77,3 +77,9 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Image layers support adjustable frame colour and width, rounded corners, and configurable drop shadows (softness, horizontal/vertical offset and opacity).
 - Add editable text watermarks with a subtle default opacity, or add editable emoji/symbol stickers. Both are normal canvas layers and can be moved, resized, recoloured, duplicated, ordered, saved and exported.
 - These are local graphic treatments; watermarking does not provide tamper-proof ownership or copyright protection.
+
+
+## Creator Studio — typography tools
+- Text layers support multiline content, editable copy after creation, left/centre/right alignment, adjustable line spacing, opacity and outline styling.
+- Additional font families include monospace and cursive fallbacks; available typefaces depend on the device/browser.
+- Typography remains editable as a canvas layer and is saved with the local project. Text layout uses browser fonts, not embedded/licensed font files.
