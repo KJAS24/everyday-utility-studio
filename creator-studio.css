@@ -161,3 +161,5 @@
 #creator-carousel-canvas{display:block;width:100%;max-width:620px;height:auto;aspect-ratio:1;background:#e6f3ed;border-radius:5px;box-shadow:0 12px 40px #0006}
 .creator-carousel-controls button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:760px){.creator-carousel-layout{grid-template-columns:1fr}.creator-carousel-preview{order:-1}}
+
+.creator-layer-edit-grid button#creator-image-flip{grid-column:1/-1;justify-self:start;font-size:10px;padding:7px 10px}
