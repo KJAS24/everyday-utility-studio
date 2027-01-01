@@ -187,3 +187,13 @@
 .creator-adapter-actions #creator-adapter-export{background:linear-gradient(120deg,#7163c7,#4e79b7);border-color:#8174d4}
 @media(max-width:760px){.creator-adapter-options{grid-template-columns:1fr}.creator-adapter-presets{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.creator-adapter-presets{grid-template-columns:1fr}}
+
+
+/* Non-AI photo touch-up and filter controls */
+.creator-layer-edit-grid select#creator-image-preset{grid-column:2;min-width:0}
+.creator-layer-edit-grid button#creator-image-rotate-left,.creator-layer-edit-grid button#creator-image-rotate-right{font-size:10px;padding:7px 9px}
+.creator-layer-edit-grid button#creator-image-auto{border-color:#5c6f91;background:#1d2b3e}
+.creator-layer-edit-grid button#creator-image-reset{border-color:#655c7e;background:#292438}
+.creator-layer-edit-grid button:disabled{opacity:.38;cursor:not-allowed}
+
+.creator-layer-edit-grid select#creator-image-crop-ratio{grid-column:2;min-width:0}
