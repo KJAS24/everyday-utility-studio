@@ -76,8 +76,13 @@
 
 <section class="workspace finance-workspace" id="finance-planner" aria-labelledby="finance-title">
   <div class="heading"><div><div class="eyebrow">PERSONAL WEALTH MANAGEMENT · V2</div><h2 id="finance-title">Your wealth, in one place</h2><p>Track your complete financial picture, investments, properties and long-term goals. Your data stays in this browser.</p></div><span class="tag">PRIVATE · LOCAL ONLY</span></div>
+  <div class="finance-mode-switch" role="group" aria-label="Choose Finance Planner experience">
+    <div><strong>Choose your experience</strong><small>Switch any time. Your data stays intact.</small></div>
+    <div class="finance-mode-options"><button type="button" class="finance-mode-button" data-finance-mode="basic" aria-pressed="true">Basic</button><button type="button" class="finance-mode-button" data-finance-mode="enhanced" aria-pressed="false">Enhanced</button></div>
+    <p id="finance-mode-description" class="finance-mode-description">A simple overview with quick cash-flow and goal tracking.</p>
+  </div>
   <nav class="finance-nav" aria-label="Finance planner sections">
-    <a href="#finance-overview">Dashboard</a><a href="#finance-investments">Investments</a><a href="#finance-properties">Real estate</a><a href="#finance-records">Cash flow</a><a href="#finance-goals">Goals &amp; planning</a><a href="#finance-simulator">Projection</a><a href="#finance-protection">Protection</a><a href="#finance-data">Reports &amp; backup</a>
+    <a href="#finance-overview">Dashboard</a><a href="#finance-investments" data-enhanced-only="true">Investments</a><a href="#finance-properties" data-enhanced-only="true">Real estate</a><a href="#finance-records">Cash flow</a><a href="#finance-goals">Goals &amp; planning</a><a href="#finance-simulator">Projection</a><a href="#finance-protection" data-enhanced-only="true">Protection</a><a href="#finance-data" data-enhanced-only="true">Reports &amp; backup</a>
   </nav>
   <section id="finance-overview" class="finance-section">
     <div class="finance-section-heading"><h3>Wealth dashboard</h3><span id="finance-month-label" class="muted"></span></div>
