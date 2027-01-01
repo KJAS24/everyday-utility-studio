@@ -198,7 +198,20 @@
       <div class="field"><label for="goal-notes">Notes</label><input id="goal-notes" maxlength="240"></div>
     </div><button class="button" type="submit">+ Add goal</button><span id="finance-goal-status" class="finance-inline-status" role="status"></span></form></div>
     <div id="finance-goal-list" class="finance-goal-grid"><p class="muted">No financial goals entered yet.</p></div>
-    <div class="panel finance-simulator" id="finance-simulator"><h3>Wealth projection calculator</h3><p class="muted">Change the assumptions to compare possible outcomes. This is not a market forecast.</p><div class="finance-form-grid">
+    <div class="panel finance-simulator" id="finance-simulator"><h3>Salary &amp; income build-up</h3><p class="muted">Model annual changes to your entered monthly income. Values are illustrative gross-income assumptions, not tax or take-home pay calculations.</p><div class="finance-form-grid">
+      <div class="field"><label for="salary-current">Current monthly income (₹)</label><input id="salary-current" type="number" min="0" value="0"></div>
+      <div class="field"><label for="salary-increment">Annual increment assumption (%)</label><input id="salary-increment" type="number" min="-30" max="50" step="0.1" value="0"></div>
+      <div class="field"><label for="salary-years">Projection duration (years)</label><input id="salary-years" type="number" min="1" max="30" value="5"></div>
+      <div class="field"><label for="salary-bonus">Annual variable pay / bonus (₹)</label><input id="salary-bonus" type="number" min="0" value="0"></div>
+    </div><div class="finance-projection-grid"><div class="finance-projection"><span>Projected monthly income at end</span><strong id="salary-projected-monthly">₹0</strong></div><div class="finance-projection"><span>Projected annual income at end</span><strong id="salary-projected-annual">₹0</strong><small id="salary-projection-note">Assumption-based, before deductions and tax.</small></div></div></div>
+    <div class="panel finance-simulator"><h3>Capital deployment planner</h3><p class="muted">Allocate a capital amount across broad buckets. This is a planning split only; it does not recommend products or execute investments.</p><div class="finance-form-grid">
+      <div class="field"><label for="capital-available">Capital available to deploy (₹)</label><input id="capital-available" type="number" min="0" value="0"></div>
+      <div class="field"><label for="capital-cash">Cash / liquidity (%)</label><input id="capital-cash" type="number" min="0" max="100" value="20"></div>
+      <div class="field"><label for="capital-equity">Equity / growth (%)</label><input id="capital-equity" type="number" min="0" max="100" value="40"></div>
+      <div class="field"><label for="capital-debt">Debt / fixed income (%)</label><input id="capital-debt" type="number" min="0" max="100" value="30"></div>
+      <div class="field"><label for="capital-property">Property / other (%)</label><input id="capital-property" type="number" min="0" max="100" value="10"></div>
+    </div><div class="finance-projection-grid"><div class="finance-projection"><span>Total allocation</span><strong id="capital-total-percent">100%</strong></div><div class="finance-projection"><span>Unallocated / excess</span><strong id="capital-unallocated">₹0</strong><small id="capital-plan-note">Percentages should total 100%.</small></div></div><div id="capital-allocation-breakdown" class="finance-breakdown" aria-live="polite"></div></div>
+    <p class="muted">Change the assumptions to compare possible outcomes. This is not a market forecast.</p><div class="finance-form-grid">
       <div class="field"><label for="finance-start">Starting portfolio (₹)</label><input id="finance-start" type="number" min="0" value="0"></div>
       <div class="field"><label for="finance-monthly">Monthly contribution (₹)</label><input id="finance-monthly" type="number" min="0" value="25000"></div>
       <div class="field"><label for="finance-return">Assumed annual return (%)</label><input id="finance-return" type="number" min="-30" max="30" step="0.1" value="8"></div>
