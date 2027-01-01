@@ -587,6 +587,23 @@ test('Finance Planner internal navigation stays inside the planner and supports 
   await expect(page.locator('#finance-overview')).toBeHidden();
 });
 
+test('Finance Planner Basic quick entry updates dashboard and remains available in Enhanced records', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await expect(page.locator('[data-basic-only="true"]')).toBeVisible();
+  await page.locator('#finance-basic-type').selectOption('income');
+  await page.locator('#finance-basic-name').fill('Monthly salary');
+  await page.locator('#finance-basic-amount').fill('85000');
+  await page.locator('#finance-basic-repeat').selectOption('monthly');
+  await page.locator('#finance-basic-form button[type="submit"]').click();
+  await expect(page.locator('#finance-income')).toContainText('₹85,000');
+  await expect(page.locator('#finance-basic-status')).toContainText('Added to your overview');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await expect(page.locator('[data-basic-only="true"]')).toBeHidden();
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
+  await expect(page.locator('#finance-record-list')).toContainText('Monthly salary');
+  await expect(page.locator('#finance-record-list')).toContainText('monthly');
+});
+
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
