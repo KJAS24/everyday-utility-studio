@@ -414,6 +414,22 @@ test.describe('Creator Studio foundation', () => {
     expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
   });
 
+  test('exports collage as JPEG using the shared format selection', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
+    await page.locator('#creator-export-format').selectOption('jpeg');
+    await page.locator('#creator-collage-files').setInputFiles({name:'collage-photo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    const downloadPromise=page.waitForEvent('download');
+    await page.locator('#creator-collage-export').click();
+    expect((await downloadPromise).suggestedFilename()).toBe('creator-collage.jpg');
+  });
+
+  test('exports carousel slides as WebP using the shared format selection', async ({ page }) => {
+    await page.locator('#creator-export-format').selectOption('webp');
+    const downloadPromise=page.waitForEvent('download');
+    await page.locator('#creator-carousel-export').click();
+    expect((await downloadPromise).suggestedFilename()).toBe('carousel-slide-01.webp');
+  });
+
   test('collage maker imports, removes and exports a local multi-photo layout', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     const files = [1,2,3].map(n => ({name:'photo-'+n+'.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg.replace('#cc4422',n===1?'#cc4422':n===2?'#22aa88':'#3355cc'))}));
