@@ -621,10 +621,11 @@ test.describe('Creator Studio foundation', () => {
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     });
     const point = (x, y) => ({ x: rect.left + x / 1080 * rect.width, y: rect.top + y / 1080 * rect.height });
-    const initial = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
-    const startX = initial.x + Math.min(60, initial.w * initial.scale / 2);
-    const startY = initial.y + Math.min(24, initial.h * initial.scale / 2);
-    const deltaX = 540 - initial.x;
+    const initialX = Number(await page.locator('#creator-layer-x').inputValue());
+    const initialY = Number(await page.locator('#creator-layer-y').inputValue());
+    const startX = initialX + 20;
+    const startY = initialY + 20;
+    const deltaX = 540 - initialX;
     const start = point(startX, startY);
     const finish = point(startX + deltaX, startY);
     await page.mouse.move(start.x, start.y);
