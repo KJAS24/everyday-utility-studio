@@ -350,6 +350,8 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-dialog-value').fill('© Northstar');
     await page.locator('#creator-dialog-confirm').click();
     await expect(page.locator('#creator-layer-list')).toContainText('Watermark');
+    await page.locator('#creator-layer-opacity').fill('62');
+    await page.locator('#creator-layer-opacity').dispatchEvent('change');
     await page.locator('#creator-add-sticker').click();
     await page.locator('#creator-dialog-value').fill('★');
     await page.locator('#creator-dialog-confirm').click();
@@ -363,7 +365,7 @@ test.describe('Creator Studio foundation', () => {
     expect(saved[0].frameRadius).toBe(24);
     expect(saved[0].shadowBlur).toBe(30);
     expect(saved[0].shadowOpacity).toBe(55);
-    expect(saved.some(layer => layer.name === 'Watermark' && layer.opacity === 0.38)).toBeTruthy();
+    expect(saved.some(layer => layer.name === 'Watermark' && layer.opacity === 0.62)).toBeTruthy();
     expect(saved.some(layer => layer.name === 'Sticker' && layer.text === '★')).toBeTruthy();
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#creator-export').click();
