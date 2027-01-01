@@ -566,6 +566,13 @@ test('Finance Planner internal navigation stays inside the planner and supports 
   await page.goto('/#finance-planner');
   await expect(page.locator('#finance-planner')).toBeVisible();
   await expect(page.locator('#finance-overview')).toBeVisible();
+  await expect(page.locator('[data-finance-mode="basic"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#finance-investments')).toBeHidden();
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await expect(page.locator('[data-finance-mode="enhanced"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.finance-nav a[href="#finance-investments"]')).toBeVisible();
+  await page.locator('[data-finance-mode="basic"]').click();
+  await expect(page.locator('#finance-investments')).toBeHidden();
   await expect(page.locator('#finance-investments')).toBeHidden();
   await page.locator('.finance-nav a[href="#finance-records"]').click();
   await expect(page).toHaveURL(/#finance-records$/);
