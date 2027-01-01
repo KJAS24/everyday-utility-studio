@@ -265,8 +265,7 @@
   <div class="panel eu-ledger-panel"><h3>Expense categories this month</h3><div id="eu-category-breakdown"><p class="muted">No expense entries for this month.</p></div></div>
   <div class="panel eu-ledger-panel"><h3>Export &amp; restore</h3><p class="muted">Your entries are stored only in this browser on this device. Export a JSON backup regularly before changing browsers or clearing site data. CSV is for spreadsheet analysis.</p><div class="eu-data-actions"><button class="button secondary" id="eu-export-csv" type="button">↓ Export CSV</button><button class="button secondary" id="eu-export-json" type="button">↓ Export JSON backup</button><label class="button secondary" for="eu-import-file">↑ Restore JSON backup</label><input id="eu-import-file" type="file" accept="application/json,.json"></div></div>
   <p class="note">Recurring entries are included in each selected month from their start date onward; they are not automatically posted as separate transactions. Review dates and amounts yourself. This is a simple record-keeping tool, not accounting, tax or financial advice.</p>
-</section>
-<section class="workspace" id="everyday-calculators">
+<div class="panel eu-ledger-panel" id="everyday-calculators">
   <div class="heading"><div><div class="eyebrow">BUSINESS CALCULATORS</div><h2>Pricing &amp; break-even calculator</h2><p>Estimate unit economics before setting a selling price. Change the assumptions to compare outcomes.</p></div><span class="tag">ILLUSTRATIVE</span></div>
   <div class="panel"><div class="fields">
     <div class="field"><label for="calc-unit-cost">Variable cost per unit (₹)</label><input id="calc-unit-cost" type="number" min="0" step="0.01" value="100"></div>
@@ -285,5 +284,6 @@
     <div class="eu-summary-card"><span>Estimated operating result</span><strong id="calc-result">₹10,000</strong></div>
   </div>
   <p id="calc-status" class="note" role="status" aria-live="polite">Estimates exclude tax, financing, depreciation and other costs not entered above.</p></div>
-</section>
+</div></section>
+
 <section class="trust"><div class="lock">🔒</div><div><h3>Privacy and independence</h3><p>Image processing runs inside your browser using your device's memory. This site has no upload feature. We do not receive, store or inspect your photos. Everyday Utility Studio is an independent preparation tool, not an authority or certification service.</p></div></section></main><footer>Everyday Utility Studio · Early prototype · Built to process locally, not collect your documents.</footer><script src="./application-presets.js?v=20270101-2" defer></script><script src="./app.js?v=20270101-2" defer></script><script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script><script src="./signature.js?v=20270101-2" defer></script><script src="./pdf-studio.js?v=20270101-2" defer></script><script src="./business-assistant.js?v=20270101-3" defer></script><script src="./everyday-utilities.js?v=20270101-2" defer></script><script src="./everyday-calculators.js?v=20270101-1" defer></script><script src="./finance-planner.js?v=20270101-2" defer></script><script src="./app-navigation.js?v=20270101-2"></script></body></html>
