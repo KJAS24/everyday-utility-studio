@@ -43,7 +43,7 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 ## Creator Studio (foundation)
 - Added a separate Creator Studio workspace linked from the homepage.
 - Design Studio provides editable social canvas formats (square, portrait, landscape, LinkedIn and A4), layout starters, text and colour controls, live preview and PNG export.
-- Canvas layers support direct move/resize, duplication, ordering, alignment, undo/redo, text font/size/colour controls and image contain/cover/stretch modes.
+- Canvas layers support direct move/resize, duplication, ordering, alignment, undo/redo, text font/size/colour controls and image contain/cover/stretch, brightness, contrast, saturation, rotation and horizontal flip.
 - Add-text and save-project flows use in-app dialogs rather than browser prompt pop-ups.
 - Images are downscaled to a maximum 2,400-pixel edge and converted to WebP where supported before being attached to a project. Browser storage quotas still vary by device; save failures are reported and users should export PNGs/backups.
 - Content Studio creates structured briefs for social posts, carousels, short videos, blogs and promotional emails. Briefs can be moved into an editable writing desk with word/character counts, clipboard copy and plain-text export; it is a writing scaffold, not an AI generation service.
