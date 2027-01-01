@@ -486,6 +486,31 @@ test('Personal Finance Planner records update dashboard totals and persist local
   await expect(page.locator('#finance-record-count')).toContainText('4 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
 });
+test('Finance Planner stores genuine net-worth snapshots and round-trips them in v5 backup', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
+  await page.locator('#finance-type').selectOption('asset');
+  await page.locator('#finance-name').fill('Savings account');
+  await page.locator('#finance-amount').fill('250000');
+  await page.locator('#finance-record-form button[type="submit"]').click();
+  await page.locator('.finance-nav a[href="#finance-overview"]').click();
+  await page.locator('#finance-save-snapshot').click();
+  await expect(page.locator('#finance-snapshot-count')).toHaveText('1 saved snapshots');
+  await expect(page.locator('#finance-snapshot-list')).toContainText('₹2,50,000');
+  const saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('everyday-utility-finance-v1')));
+  expect(saved.version).toBe(5);
+  expect(saved.snapshots).toHaveLength(1);
+  await page.locator('.finance-nav a[href="#finance-data"]').click();
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#finance-export').click();
+  const download=await downloadPromise;
+  const path=await download.path();
+  const fs=require('fs');
+  const backup=JSON.parse(fs.readFileSync(path,'utf8'));
+  expect(backup.snapshots).toHaveLength(1);
+  await page.reload();
+  await expect(page.locator('#finance-snapshot-count')).toHaveText('1 saved snapshots');
+});
 test('Finance Planner edits recurring cash-flow records in place', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('.finance-nav a[href="#finance-records"]').click();
