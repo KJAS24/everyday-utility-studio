@@ -63,3 +63,10 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Choose between fitting the complete artwork (with a selected background) or filling the target frame with a centred crop.
 - Export multiple selected platform-ready PNGs in one action; the original artboard is not modified.
 - All adaptation and export happens in the browser. This is a visual format adaptation tool, not a guarantee that every platform's live specifications or safe zones remain unchanged.
+
+
+## Creator Studio — non-AI photo touch-ups
+- Image-layer filter presets: original, black and white, sepia, vintage, soft fade, cool tone and dramatic.
+- Manual warmth, colour tint, soft blur and vignette controls alongside brightness, contrast and saturation.
+- One-click local auto-enhance baseline, reset adjustments, 90-degree rotation buttons, free rotation and horizontal/vertical flips.
+- Image adjustments are stored with the project layer and exported through the normal PNG workflow. Processing remains local; no AI or cloud service is used.

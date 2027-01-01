@@ -334,4 +334,31 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-library-status')).toContainText('Backup restored');
     await expect(page.locator('#creator-project-list')).toContainText('No saved projects yet');
   });
+
+  test('applies non-AI photo presets, touch-ups and persists them in saved image layers', async ({ page }) => {
+    await page.locator('#creator-image-upload').setInputFiles({name:'touch-up.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await page.locator('#creator-image-preset').selectOption('vintage');
+    await expect(page.locator('#creator-image-warmth')).toHaveValue('34');
+    await page.locator('#creator-image-warmth').fill('48');
+    await page.locator('#creator-image-tint').fill('22');
+    await page.locator('#creator-image-blur').fill('2');
+    await page.locator('#creator-image-vignette').fill('35');
+    await page.locator('#creator-image-rotate-right').click();
+    await page.locator('#creator-image-flip-vertical').click();
+    await page.locator('#creator-image-auto').click();
+    await expect(page.locator('#creator-image-preset')).toHaveValue('auto');
+    await page.locator('#creator-image-reset').click();
+    await expect(page.locator('#creator-image-preset')).toHaveValue('original');
+    await page.locator('#creator-image-warmth').fill('25');
+    await page.locator('#creator-image-warmth').dispatchEvent('change');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Touch up test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
+    expect(saved.warmth).toBe(25);
+    expect(saved.tint).toBe(0);
+    expect(saved.blur).toBe(0);
+    expect(saved.vignette).toBe(0);
+  });
+
 });
