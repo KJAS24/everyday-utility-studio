@@ -211,5 +211,6 @@
 .creator-editor-dialog textarea{width:100%;min-height:100px;resize:vertical;background:#0f151e;border:1px solid #394456;border-radius:8px;color:#e7edf5;padding:11px;font:inherit;font-size:13px;line-height:1.45}
 .creator-layer-edit-grid select#creator-layer-text-align{grid-column:2;min-width:0}
 .creator-layer-edit-grid button#creator-edit-text{border-color:#655c7e;background:#252238}
+.creator-export-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.creator-export-options .creator-field{margin:0}.creator-export-options select{width:100%;background:#0f151e;border:1px solid #394456;border-radius:7px;color:#e7edf5;padding:9px;font:inherit;font-size:11px}.creator-export-options input[type=range]{width:100%;accent-color:#8b78e6}.creator-export-options output{float:right;color:#aeb9c8}@media(max-width:420px){.creator-export-options{grid-template-columns:1fr}}
 
 
