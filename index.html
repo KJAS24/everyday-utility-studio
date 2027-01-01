@@ -124,14 +124,14 @@
   </section>
   <section id="finance-investments" class="finance-section">
     <div class="finance-section-heading"><h3>Investment portfolio</h3><span id="finance-holding-count" class="muted">0 holdings</span></div>
-    <div class="panel finance-entry-panel"><h3>Add / update an investment holding</h3><form id="finance-holding-form"><div class="finance-form-grid">
+    <div class="panel finance-entry-panel"><h3>Add / update an investment holding</h3><form id="finance-holding-form"><input type="hidden" id="holding-edit-id"><div class="finance-form-grid">
       <div class="field"><label for="holding-name">Investment / fund name</label><input id="holding-name" required maxlength="120" placeholder="e.g. ICICI Prudential Equity Fund"></div>
       <div class="field"><label for="holding-type">Asset class</label><select id="holding-type"><option>Mutual funds</option><option>Indian shares</option><option>ETF / index fund</option><option>Fixed deposits</option><option>Bonds / debt</option><option>PPF / EPF / NPS</option><option>Gold</option><option>Cash / deposits</option><option>International investments</option><option>Other</option></select></div>
       <div class="field"><label for="holding-invested">Invested / cost value (₹)</label><input id="holding-invested" type="number" min="0" step="0.01" required></div>
       <div class="field"><label for="holding-current">Current value (₹)</label><input id="holding-current" type="number" min="0" step="0.01" required></div>
       <div class="field"><label for="holding-date">Initial investment date</label><input id="holding-date" type="date" required></div>
       <div class="field"><label for="holding-notes">Notes (optional)</label><input id="holding-notes" maxlength="240" placeholder="Folio, plan, account label (no credentials)"></div>
-    </div><button class="button" type="submit">+ Add holding</button><span id="finance-holding-status" class="finance-inline-status" role="status"></span></form></div>
+    </div><button class="button" id="holding-submit" type="submit">+ Add holding</button> <button class="button secondary" id="holding-cancel-edit" type="button" hidden>Cancel edit</button><span id="finance-holding-status" class="finance-inline-status" role="status"></span></form></div>
     <div class="panel finance-ledger-panel"><div class="finance-ledger-heading"><h3>Holdings register</h3><span class="muted">Manual valuation · INR</span></div><div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Holding</th><th>Asset class</th><th>Cost</th><th>Current value</th><th>Gain / loss</th><th>Return</th><th></th></tr></thead><tbody id="finance-holding-list"><tr><td colspan="7" class="muted">No investment holdings entered yet.</td></tr></tbody></table></div></div>
     <div class="panel finance-entry-panel finance-transaction-panel">
       <h3>Investment activity ledger</h3>
@@ -151,7 +151,7 @@
   </section>
   <section id="finance-properties" class="finance-section">
     <div class="finance-section-heading"><h3>Real estate portfolio</h3><span id="finance-property-count" class="muted">0 properties</span></div>
-    <div class="panel finance-entry-panel"><h3>Add a property</h3><form id="finance-property-form"><div class="finance-form-grid">
+    <div class="panel finance-entry-panel"><h3>Add a property</h3><form id="finance-property-form"><input type="hidden" id="property-edit-id"><div class="finance-form-grid">
       <div class="field"><label for="property-name">Property name</label><input id="property-name" required maxlength="120" placeholder="e.g. Residential property 1"></div>
       <div class="field"><label for="property-type">Property type</label><select id="property-type"><option>Residential</option><option>Commercial</option><option>Land</option><option>Under construction</option><option>Other</option></select></div>
       <div class="field"><label for="property-cost">Purchase / total cost (₹)</label><input id="property-cost" type="number" min="0" step="0.01" required></div>
@@ -160,7 +160,7 @@
       <div class="field"><label for="property-expenses">Monthly owner expenses (₹)</label><input id="property-expenses" type="number" min="0" step="0.01" value="0"></div>
       <div class="field"><label for="property-outstanding">Pending payment / loan (₹)</label><input id="property-outstanding" type="number" min="0" step="0.01" value="0"></div>
       <div class="field"><label for="property-notes">Notes (optional)</label><input id="property-notes" maxlength="240"></div>
-    </div><button class="button" type="submit">+ Add property</button><span id="finance-property-status" class="finance-inline-status" role="status"></span></form></div>
+    </div><button class="button" id="property-submit" type="submit">+ Add property</button> <button class="button secondary" id="property-cancel-edit" type="button" hidden>Cancel edit</button><span id="finance-property-status" class="finance-inline-status" role="status"></span></form></div>
     <div class="panel finance-ledger-panel"><div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Property</th><th>Type</th><th>Cost</th><th>Market value</th><th>Monthly net rent</th><th>Gross yield</th><th></th></tr></thead><tbody id="finance-property-list"><tr><td colspan="7" class="muted">No properties entered yet.</td></tr></tbody></table></div></div>
   </section>
   <section id="finance-records" class="finance-section">
