@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142c42">
+<meta name="description" content="Create social graphics, content drafts and branded creative assets privately in your browser.">
+<title>Creator Studio | Everyday Utility Studio</title>
+<link rel="stylesheet" href="./styles.css?v=20270101-3">
+<link rel="stylesheet" href="./creator-studio.css?v=20270101-1">
+</head>
+<body class="creator-page">
+<header><a class="brand" href="./">Everyday Utility Studio<span>CREATOR STUDIO · PRIVATE BY DESIGN</span></a><a class="creator-back" href="./">← All workspaces</a><span class="privacy">● Your projects stay on this device</span></header>
+<main class="creator-wrap">
+<section class="creator-hero"><div><div class="eyebrow">CREATIVE WORKSPACE</div><h1>Make something <em>worth sharing.</em></h1><p>Design social graphics, build a consistent brand and prepare content drafts — with your files staying in your browser.</p><div class="creator-proof"><span>✓ No account</span><span>✓ Local projects</span><span>✓ Export when ready</span></div></div><div class="creator-hero-art" aria-hidden="true"><div class="creator-art-card creator-art-back"></div><div class="creator-art-card creator-art-front"><span>YOUR<br>IDEA</span><i></i><b>CREATE · REFINE · SHARE</b></div></div></section>
+<nav class="creator-nav" aria-label="Creator Studio sections"><a href="#design-studio">Design</a><a href="#content-studio">Content</a><a href="#brand-kit">Brand kit</a><a href="#project-library">Projects</a></nav>
+<section class="creator-section" id="design-studio">
+<div class="creator-section-head"><div><div class="eyebrow">01 · DESIGN STUDIO</div><h2>Start with a format</h2><p>Choose a canvas, edit the content and export a high-quality image.</p></div><span class="creator-local-tag">LOCAL EDITOR</span></div>
+<div class="creator-layout">
+<aside class="creator-panel creator-controls">
+<h3>Canvas & content</h3>
+<div class="creator-field"><label for="creator-format">Design format</label><select id="creator-format"><option value="square">Instagram / social post · 1080 × 1080</option><option value="portrait">Story / Reel cover · 1080 × 1920</option><option value="landscape">YouTube / landscape · 1280 × 720</option><option value="linkedin">LinkedIn post · 1200 × 627</option><option value="a4">Poster · A4 portrait</option></select></div>
+<div class="creator-field"><label for="creator-template">Starting layout</label><select id="creator-template"><option value="announcement">Announcement</option><option value="quote">Quote card</option><option value="promotion">Product / service promotion</option><option value="education">Educational tip</option></select></div>
+<div class="creator-field"><label for="creator-title">Main heading</label><textarea id="creator-title" rows="2" maxlength="100">A little idea can go a long way.</textarea></div>
+<div class="creator-field"><label for="creator-subtitle">Supporting text</label><textarea id="creator-subtitle" rows="3" maxlength="220">Share what matters. Make it clear, useful and memorable.</textarea></div>
+<div class="creator-field"><label for="creator-footer">Footer / brand name</label><input id="creator-footer" maxlength="48" placeholder="Your brand or website"></div>
+<div class="creator-field creator-color-row"><div><label for="creator-background">Background</label><input id="creator-background" type="color" value="#e6f3ed"></div><div><label for="creator-accent">Accent</label><input id="creator-accent" type="color" value="#176b62"></div><div><label for="creator-text">Text</label><input id="creator-text" type="color" value="#172c3d"></div></div>
+<div class="creator-field"><label for="creator-font">Typography</label><select id="creator-font"><option value="system">Modern sans-serif</option><option value="serif">Editorial serif</option><option value="rounded">Friendly rounded</option></select></div>
+<div class="creator-actions"><button class="button" id="creator-export" type="button">↓ Export PNG</button><button class="button secondary" id="creator-save" type="button">Save project</button></div>
+<p class="creator-help" id="creator-design-status" role="status" aria-live="polite">Your design is rendered locally. Export to save a PNG.</p>
+</aside>
+<section class="creator-preview-panel"><div class="creator-preview-head"><div><strong>Live preview</strong><small>Text and colours update as you edit</small></div><span id="creator-dimensions">1080 × 1080 px</span></div><div class="creator-canvas-stage"><canvas id="creator-canvas" width="1080" height="1080" aria-label="Live design preview"></canvas></div><div class="creator-preview-foot"><span>PNG export · High resolution</span><span>Nothing is uploaded</span></div></section>
+</div>
+</section>
+<section class="creator-section" id="content-studio">
+<div class="creator-section-head"><div><div class="eyebrow">02 · CONTENT STUDIO</div><h2>Shape the message</h2><p>Organise a content idea into a useful first draft. This is a structured writing aid, not an AI-generated copy service.</p></div></div>
+<div class="creator-content-grid">
+<div class="creator-panel"><div class="creator-field"><label for="creator-topic">What are you creating?</label><input id="creator-topic" maxlength="140" placeholder="e.g. Launching a new service"></div><div class="creator-field"><label for="creator-audience">Who is it for?</label><input id="creator-audience" maxlength="120" placeholder="e.g. Local small businesses"></div><div class="creator-field"><label for="creator-channel">Content type</label><select id="creator-channel"><option value="social">Social media post</option><option value="carousel">Carousel outline</option><option value="video">Short video script</option><option value="blog">Blog outline</option><option value="email">Promotional email</option></select></div><button class="button" id="creator-outline" type="button">Build a content brief →</button></div>
+<div class="creator-panel creator-brief-panel"><div class="creator-brief-head"><strong>Your content brief</strong><button class="button secondary" id="creator-copy-brief" type="button" disabled>Copy brief</button></div><div id="creator-brief" class="creator-brief" aria-live="polite"><p class="creator-empty">Enter a topic and choose a content type to build a structured brief.</p></div></div>
+</div>
+</section>
+<section class="creator-section" id="brand-kit">
+<div class="creator-section-head"><div><div class="eyebrow">03 · BRAND KIT</div><h2>Keep your look consistent</h2><p>Store a small set of reusable brand details in this browser.</p></div><span class="creator-local-tag">DEVICE-LOCAL</span></div>
+<div class="creator-panel creator-brand-grid"><div class="creator-field"><label for="brand-name">Brand / creator name</label><input id="brand-name" maxlength="70" placeholder="Your name or brand"></div><div class="creator-field"><label for="brand-tagline">Tagline</label><input id="brand-tagline" maxlength="100" placeholder="A short description"></div><div class="creator-field"><label for="brand-primary">Primary colour</label><input id="brand-primary" type="color" value="#176b62"></div><div class="creator-field"><label for="brand-secondary">Secondary colour</label><input id="brand-secondary" type="color" value="#e6f3ed"></div><div class="creator-field"><label for="brand-website">Website / handle</label><input id="brand-website" maxlength="120" placeholder="@yourhandle or example.com"></div><div class="creator-brand-actions"><button class="button" id="brand-save" type="button">Save brand kit</button><button class="button secondary" id="brand-apply" type="button">Apply colours to design</button><span id="brand-status" role="status" aria-live="polite"></span></div></div>
+</section>
+<section class="creator-section" id="project-library">
+<div class="creator-section-head"><div><div class="eyebrow">04 · PROJECT LIBRARY</div><h2>Your saved work</h2><p>Projects are stored only in this browser. Export a backup before clearing browser data or changing devices.</p></div></div>
+<div class="creator-library-actions"><button class="button secondary" id="creator-backup" type="button">↓ Export project backup</button><label class="button secondary" for="creator-restore-file">↑ Restore backup</label><input id="creator-restore-file" type="file" accept="application/json,.json" hidden></div>
+<div id="creator-project-list" class="creator-project-list"><p class="creator-empty">No saved projects yet. Create a design and choose Save project.</p></div>
+<p class="creator-help" id="creator-library-status" role="status" aria-live="polite">Local browser storage is not cloud backup or cross-device synchronisation.</p>
+</section>
+<section class="creator-privacy"><strong>Privacy by design</strong><span>Creator Studio processes designs in your browser. Saved projects and brand details remain in this browser's local storage. Export backups if you want to move your work to another device.</span></section>
+</main>
+<footer>Creator Studio · Everyday Utility Studio · Early release foundation</footer>
+<script src="./creator-studio.js?v=20270101-1" defer></script>
+</body></html>

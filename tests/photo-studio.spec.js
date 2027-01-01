@@ -23,7 +23,7 @@ test.beforeEach(async ({page}, testInfo) => {
     tile?.click();
   },target);
 });
-test('homepage presents three workspaces with document tools grouped together', async ({page}) => {
+test('homepage presents four workspaces with document tools grouped together', async ({page}) => {
   const docs=page.locator('.tool-category-documents .tool-tile');
   await expect(docs).toHaveCount(4);
   await expect(docs.nth(0)).toHaveAttribute('href','#application-guide');
@@ -32,6 +32,8 @@ test('homepage presents three workspaces with document tools grouped together', 
   await expect(docs.nth(3)).toHaveAttribute('href','#pdf-studio');
   await expect(page.locator('.tool-category-feature.tile-business')).toHaveAttribute('href','#business-assistant');
   await expect(page.locator('.tool-category-feature.tile-finance')).toHaveAttribute('href','#finance-planner');
+  await expect(page.locator('.tool-category-feature.tile-creator')).toHaveAttribute('href','./creator-studio.html');
+  await expect(page.locator('.tool-category-feature.tile-creator')).toBeVisible();
   await expect(page.locator('.tool-hub')).toBeVisible();
   const radius=await docs.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
   expect(radius).not.toBe('0px');
@@ -646,12 +648,13 @@ test('Business Assistant saves and reuses a business profile locally', async ({p
   await expect(page.locator('#biz-place')).toHaveValue('Maharashtra');
 });
 
-test('homepage groups document utilities, Business Assistant and Finance Planner into three workspaces', async ({page}) => {
+test('homepage groups document utilities, Business Assistant, Finance Planner and Creator Studio into four workspaces', async ({page}) => {
   await page.goto('/');
   await expect(page.locator('.tool-category')).toHaveCount(1);
   await expect(page.locator('.tool-category-documents .tool-tile')).toHaveCount(4);
   await expect(page.locator('.tool-category-feature.tile-business')).toBeVisible();
   await expect(page.locator('.tool-category-feature.tile-finance')).toBeVisible();
+  await expect(page.locator('.tool-category-feature.tile-creator')).toBeVisible();
   await expect(page.locator('#documents-category-title')).toHaveText('Documents, Photos & PDF Studio');
   const firstToolHeight = await page.locator('.tool-category-documents .tool-tile').first().evaluate(el => el.getBoundingClientRect().height);
   expect(firstToolHeight).toBeLessThan(300);

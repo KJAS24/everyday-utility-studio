@@ -38,3 +38,13 @@ The guide includes source-linked India profiles, US/UK/Canada guidance, Schengen
 
 ## Release status
 Photo resizing/compression, signature preparation and PDF Studio operations are covered by automated desktop and mobile-emulation tests. The application guide is informational and source-linked; automatic application preset validation is not provided. Australia visa evidence photographs are explicitly flagged as unaltered; users are directed not to edit them with this tool. The photo tool accepts user-defined dimensions in pixels, millimetres or inches, converting physical dimensions using a selected PPI value. This is a pixel conversion, not a guarantee of print quality or application acceptance. Mobile emulation is not a substitute for physical-device testing.
+
+
+## Creator Studio (foundation)
+- Added a separate Creator Studio workspace linked from the homepage.
+- Design Studio provides editable social canvas formats (square, portrait, landscape, LinkedIn and A4), layout starters, text and colour controls, live preview and PNG export.
+- Content Studio creates structured briefs for social posts, carousels, short videos, blogs and promotional emails. It is a writing scaffold, not an AI generation service.
+- Brand Kit stores reusable brand details and colours locally in the browser.
+- Project Library stores up to 50 named design projects locally and supports JSON backup and restore.
+- No design files or project data are uploaded. Browser storage is device/browser-specific and is not cloud backup or cross-device sync.
+- Video editing, audio production, AI generation, advanced layered editing and social publishing are not part of this foundation release; they require separate design and performance validation.

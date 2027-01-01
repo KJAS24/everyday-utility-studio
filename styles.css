@@ -302,3 +302,8 @@ header{height:66px}
 
 .business-signature{display:grid;justify-items:end;gap:5px;margin:28px 0 8px;min-height:52px;color:#334155;font-size:12px}.business-signature strong{font-size:12px}.business-signature i{display:block;width:190px;border-top:1px solid #64748b;margin-top:18px}.business-signature span{font-weight:700}
 @media print{.business-signature{break-inside:avoid}}
+
+
+/* Creator Studio launcher accent */
+.tile-creator{background:linear-gradient(145deg,#eee8ff,#d8cef7)}
+.tile-creator .tool-category-feature-icon{color:#654a9c}
