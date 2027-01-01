@@ -26,6 +26,40 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('[data-template="quote"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
+
+  test('adds image, text and shape layers and supports selection, resizing and deletion', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="#ff5533"/></svg>';
+    await page.locator('#creator-image-upload').setInputFiles({name:'sample.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await expect(page.locator('.creator-layer-item')).toHaveCount(1);
+    await expect(page.locator('#creator-layer-selection')).toContainText('sample.svg');
+    await page.locator('#creator-layer-size').fill('120');
+    await page.locator('#creator-layer-size').dispatchEvent('change');
+    await page.locator('#creator-add-text').click();
+    page.once('dialog', dialog => dialog.accept('Hello canvas'));
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+    await page.locator('#creator-add-shape').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(3);
+    await page.locator('#creator-undo').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+    await page.locator('#creator-redo').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(3);
+    await page.locator('#creator-delete-layer').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+  });
+
+  test('saves and reopens image layers from the local project library', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><circle cx="40" cy="30" r="28" fill="#28a7a0"/></svg>';
+    await page.locator('#creator-image-upload').setInputFiles({name:'saved-image.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    page.once('dialog', dialog => dialog.accept('Image composition'));
+    await page.locator('#creator-save').click();
+    await expect(page.locator('#creator-project-list')).toContainText('Image composition');
+    await page.reload();
+    await page.locator('.creator-project-card button', {hasText:'Open project'}).click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(1);
+    const rendered = await page.locator('#creator-canvas').evaluate(el => el.toDataURL());
+    expect(rendered).toContain('data:image/png');
+  });
+
   test('updates the design preview when the heading changes', async ({ page }) => {
     const before = await page.locator('#creator-canvas').evaluate(el => el.toDataURL());
     await page.locator('#creator-title').fill('A fresh creator studio design');
