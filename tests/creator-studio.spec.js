@@ -621,11 +621,15 @@ test.describe('Creator Studio foundation', () => {
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     });
     const point = (x, y) => ({ x: rect.left + x / 1080 * rect.width, y: rect.top + y / 1080 * rect.height });
-    const start = point(140, 180);
-    const finish = point(550, 180);
+    const initial = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
+    const startX = initial.x + Math.min(60, initial.w * initial.scale / 2);
+    const startY = initial.y + Math.min(24, initial.h * initial.scale / 2);
+    const deltaX = 540 - initial.x;
+    const start = point(startX, startY);
+    const finish = point(startX + deltaX, startY);
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
-    await page.mouse.move(finish.x, finish.y, { steps: 5 });
+    await page.mouse.move(finish.x, finish.y, { steps: 8 });
     await page.mouse.up();
     await page.locator('#creator-save').click();
     await page.locator('#creator-dialog-value').fill('Snap test');
