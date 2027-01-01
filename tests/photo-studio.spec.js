@@ -631,6 +631,7 @@ test('Finance Planner transaction ledger persists and version 3 backup restores 
   expect(parsed.version).toBe(3);
   expect(parsed.transactions).toHaveLength(1);
   expect(parsed.transactions[0].amountPaise).toBe(500000);
+  await page.locator('.finance-nav a[href="#finance-data"]').click();
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#finance-export').click();
   const download=await downloadPromise;
@@ -639,12 +640,18 @@ test('Finance Planner transaction ledger persists and version 3 backup restores 
   await page.evaluate(()=>localStorage.removeItem('everyday-utility-finance-v1'));
   await page.reload();
   await expect(page.locator('#finance-transaction-list')).not.toContainText('Monthly SIP');
+  await page.locator('.finance-nav a[href="#finance-data"]').click();
   await page.locator('#finance-import-file').setInputFiles({name:'finance-backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
   await expect(page.locator('#finance-data-status')).toContainText('Backup restored successfully');
   await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
   await page.reload();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
   await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
   await expect(page.locator('#finance-holding-list')).toContainText('Balanced Fund');
+  await page.locator('.finance-nav a[href="#finance-data"]').click();
+  const secondDownload=page.waitForEvent('download');
+  await page.locator('#finance-export').click();
+  expect((await secondDownload).suggestedFilename()).toMatch(/finance-planner-backup-.*\\.json$/);
 });
 
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
