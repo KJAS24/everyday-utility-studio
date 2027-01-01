@@ -221,3 +221,33 @@
 #finance-planner .finance-transaction-panel{margin-top:1rem}
 #finance-planner .finance-transaction-panel>p{max-width:72rem;margin:.25rem 0 1rem}
 #finance-planner #finance-transaction-list td{vertical-align:top}
+
+
+/* Finance dashboard hierarchy and responsive KPI layout */
+.finance-workspace #finance-overview>.finance-metrics{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.finance-workspace #finance-overview>.finance-metrics>.finance-primary{grid-column:span 2;grid-row:span 2;justify-content:center;min-height:150px;padding:22px 24px;background:linear-gradient(135deg,#edf5ff 0%,#f4f8fc 100%);border-color:#cbdcf5}
+.finance-workspace #finance-overview>.finance-metrics>.finance-primary span{font-size:13px}
+.finance-workspace #finance-overview>.finance-metrics>.finance-primary strong{font-size:clamp(28px,3.1vw,42px);line-height:1.1;color:#214f88}
+.finance-workspace #finance-overview>.finance-metrics>.finance-primary small{font-size:12px;margin-top:4px}
+.finance-workspace #finance-overview>.finance-metrics>.finance-metric:not(.finance-primary){min-height:76px}
+.finance-workspace #finance-overview>.finance-summary-grid .panel>h3{font-size:16px;letter-spacing:-.2px}
+.finance-workspace #finance-overview>.finance-summary-grid:not(.finance-chart-grid) .panel{min-height:190px}
+.finance-workspace #finance-overview .finance-performance-grid>div:last-child{background:#f3f8f6;border-color:#d7e8df}
+.finance-workspace #finance-xirr-total{font-size:clamp(14px,1.5vw,19px)}
+.finance-workspace #finance-overview .note{font-size:11px;line-height:1.55}
+.finance-workspace .finance-basic-entry{border-color:#cfe3da;background:linear-gradient(135deg,#f5faf7,#fff)}
+.finance-workspace .finance-basic-entry h3{margin-bottom:4px}
+.finance-workspace .finance-basic-entry .finance-form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:850px){
+ .finance-workspace #finance-overview>.finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .finance-workspace #finance-overview>.finance-metrics>.finance-primary{grid-column:span 2;grid-row:auto;min-height:125px}
+ .finance-workspace .finance-basic-entry .finance-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .finance-workspace #finance-overview>.finance-metrics{gap:8px}
+ .finance-workspace #finance-overview>.finance-metrics>.finance-primary{padding:17px;min-height:112px}
+ .finance-workspace #finance-overview>.finance-metrics>.finance-primary strong{font-size:29px}
+ .finance-workspace #finance-overview>.finance-metrics>.finance-metric:not(.finance-primary){min-height:70px}
+ .finance-workspace #finance-overview>.finance-summary-grid:not(.finance-chart-grid) .panel{min-height:0}
+ .finance-workspace .finance-basic-entry .finance-form-grid{grid-template-columns:1fr 1fr}
+}
