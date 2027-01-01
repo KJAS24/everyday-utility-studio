@@ -47,32 +47,55 @@
     text('biz-preview-seller',$('biz-seller').value,'Your business name');text('biz-preview-seller-address',$('biz-seller-address').value,'Business address');
     text('biz-preview-seller-gstin',$('biz-seller-gstin').value?'GSTIN: '+safe($('biz-seller-gstin').value):'');
     text('biz-preview-customer',$('biz-customer').value,'Customer name');text('biz-preview-customer-address',$('biz-customer-address').value);
+    text('biz-preview-delivery-address',$('biz-delivery-address').value?'Delivery address: '+safe($('biz-delivery-address').value):'');
     text('biz-preview-customer-gstin',$('biz-customer-gstin').value?'GSTIN: '+safe($('biz-customer-gstin').value):'');
     text('biz-preview-date',$('biz-date').value?'Date: '+$('biz-date').value:'');
     text('biz-preview-due',$('biz-due-date').value?($('biz-document-type').value==='Invoice'?'Due: ':'Valid until: ')+$('biz-due-date').value:'');
-    text('biz-preview-notes',$('biz-notes').value,'—');text('biz-preview-place',$('biz-place').value?'Place of supply: '+safe($('biz-place').value):'');
+    text('biz-preview-notes',$('biz-notes').value,'—');
+    const placeText=safe($('biz-place').value),placeCode=safe($('biz-place-code').value);
+    text('biz-preview-place',placeText?'Place of supply: '+placeText+(placeCode?' ('+placeCode+')':''):'');
+    text('biz-preview-reverse-charge',$('biz-reverse-charge').value==='yes'?'Reverse charge: Yes':'Reverse charge: No');
+    text('biz-preview-signatory',$('biz-signatory').value);
+    $('biz-convert-quotation').hidden=$('biz-document-type').value!=='Quotation';
   }
   $('biz-add-item').addEventListener('click',()=>addItem());
-  ['biz-document-type','biz-document-number','biz-date','biz-due-date','biz-seller','biz-seller-address','biz-seller-gstin','biz-place','biz-customer','biz-customer-address','biz-customer-gstin','biz-tax-mode','biz-discount','biz-notes'].forEach(id=>$(id).addEventListener('input',update));
+  ['biz-document-type','biz-document-number','biz-date','biz-due-date','biz-seller','biz-seller-address','biz-seller-gstin','biz-place','biz-place-code','biz-reverse-charge','biz-customer','biz-customer-address','biz-delivery-address','biz-customer-gstin','biz-tax-mode','biz-discount','biz-notes','biz-signatory'].forEach(id=>$(id).addEventListener('input',update));
   $('biz-print').addEventListener('click',()=>{
-    const rows=readItems(),valid=rows.length&&rows.every(r=>Number.isFinite(r.quantity)&&r.quantity>0&&Number.isFinite(r.rate)&&r.rate>=0&&Number.isFinite(r.gst)&&r.gst>=0);
-    if(!safe($('biz-seller').value)||!safe($('biz-customer').value)){$('biz-status').hidden=false;$('biz-status').textContent='Enter your business name and customer name before printing.';return;}
-    if(!valid){$('biz-status').hidden=false;$('biz-status').textContent='Add at least one item with a valid quantity, unit price and GST rate.';return;}
-    const discount=Number($('biz-discount').value);
-    if(!Number.isFinite(discount)||discount<0||discount>100){$('biz-status').hidden=false;$('biz-status').textContent='Discount must be between 0 and 100 percent.';return;}
+    const rows=readItems(),mode=$('biz-tax-mode').value,discount=Number($('biz-discount').value);
+    const gstinPattern=/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+    const sellerGstin=safe($('biz-seller-gstin').value).toUpperCase(),customerGstin=safe($('biz-customer-gstin').value).toUpperCase();
+    let error='';
+    if(!safe($('biz-seller').value)||!safe($('biz-customer').value))error='Enter your business name and customer name before printing.';
+    else if(!safe($('biz-document-number').value))error='Enter a document number before printing.';
+    else if(!safe($('biz-date').value))error='Enter the document issue date.';
+    else if(rows.length<1||!rows.every(r=>r.description&&Number.isFinite(r.quantity)&&r.quantity>0&&Number.isFinite(r.rate)&&r.rate>=0&&Number.isFinite(r.gst)&&r.gst>=0&&r.gst<=100))error='Add at least one item with a description, valid quantity, unit price and GST rate (0–100%).';
+    else if(!Number.isFinite(discount)||discount<0||discount>100)error='Discount must be between 0 and 100 percent.';
+    else if(sellerGstin&&!gstinPattern.test(sellerGstin))error='The supplier GSTIN format appears invalid. Check all 15 characters.';
+    else if(customerGstin&&!gstinPattern.test(customerGstin))error='The customer GSTIN format appears invalid. Check all 15 characters.';
+    else if(mode!=='none'&&rows.some(r=>r.gst>0)&&!sellerGstin)error='A supplier GSTIN is needed when preparing a GST-taxed tax invoice. If you are not GST-registered, choose No GST calculation.';
+    else if(mode==='inter'&&(!safe($('biz-place').value)||!/^\\d{2}$/.test(safe($('biz-place-code').value))))error='For inter-state GST, enter the place-of-supply state name and its two-digit state code.';
+    else if($('biz-due-date').value&&$('biz-date').value&&$('biz-due-date').value<$('biz-date').value)error='The due date / quotation validity date cannot be earlier than the document date.';
+    if(error){saveStatus(error,true);return;}
     $('biz-status').hidden=true;window.print();
+  });
+  $('biz-convert-quotation').addEventListener('click',()=>{
+    if($('biz-document-type').value!=='Quotation')return;
+    $('biz-document-type').value='Invoice';$('biz-document-number').value='';
+    $('biz-date').value=new Date().toISOString().slice(0,10);$('biz-due-date').value='';
+    update();saveStatus('Quotation converted into an invoice draft. Enter a new invoice number and due date, then review every detail before printing.');
   });
   addItem('Item / service','','1','Nos','0','18');
   const DRAFTS_KEY='eus.businessAssistant.drafts.v1',PROFILE_KEY='eus.businessAssistant.profile.v1';
-  const fieldIds=['biz-document-type','biz-document-number','biz-date','biz-due-date','biz-seller','biz-seller-address','biz-seller-gstin','biz-place','biz-customer','biz-customer-address','biz-customer-gstin','biz-tax-mode','biz-discount','biz-notes'];
+  const fieldIds=['biz-document-type','biz-document-number','biz-date','biz-due-date','biz-seller','biz-seller-address','biz-seller-gstin','biz-place','biz-place-code','biz-reverse-charge','biz-customer','biz-customer-address','biz-delivery-address','biz-customer-gstin','biz-tax-mode','biz-discount','biz-notes','biz-signatory'];
   const sellerIds=['biz-seller','biz-seller-address','biz-seller-gstin','biz-place'];
+  const backwardCompatibleFieldIds=['biz-place-code','biz-reverse-charge','biz-delivery-address','biz-signatory'];
   function saveStatus(message,error=false){const el=$('biz-status');el.hidden=false;el.className=error?'notice warn':'notice';el.textContent=message;}
   function readSaved(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch{return fallback;}}
   function writeSaved(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
   function draftSnapshot(){return{version:1,fields:Object.fromEntries(fieldIds.map(id=>[id,$(id).value])),items:readItems()};}
   function validDraft(data){
     if(!data||data.version!==1||!data.fields||!Array.isArray(data.items)||data.items.length<1||data.items.length>100)return false;
-    if(!fieldIds.every(id=>typeof data.fields[id]==='string'&&data.fields[id].length<=1000))return false;
+    if(!fieldIds.every(id=>(typeof data.fields[id]==='string'&&data.fields[id].length<=1000)||(backwardCompatibleFieldIds.includes(id)&&data.fields[id]===undefined)))return false;
     return data.items.every(r=>r&&typeof r.description==='string'&&r.description.length<=180&&typeof r.hsn==='string'&&r.hsn.length<=12&&typeof r.unit==='string'&&r.unit.length<=12&&Number.isFinite(r.quantity)&&r.quantity>0&&Number.isFinite(r.rate)&&r.rate>=0&&Number.isFinite(r.gst)&&r.gst>=0&&r.gst<=100);
   }
   function refreshSavedDrafts(selected=''){
@@ -94,7 +117,7 @@
     const id=$('biz-saved-drafts').value;if(!id){saveStatus('Choose a saved draft to load.',true);return;}
     const stored=readSaved(DRAFTS_KEY,[]),draft=Array.isArray(stored)?stored.find(d=>d&&d.id===id):null,data=draft&&draft.data;
     if(!validDraft(data)){saveStatus('This saved draft is invalid or from an unsupported version.',true);return;}
-    fieldIds.forEach(fid=>{$(fid).value=data.fields[fid];});
+    fieldIds.forEach(fid=>{$(fid).value=typeof data.fields[fid]==='string'?data.fields[fid]:(fid==='biz-reverse-charge'?'no':'');});
     items.replaceChildren();data.items.forEach(r=>addItem(r.description,r.hsn,String(r.quantity),r.unit,String(r.rate),String(r.gst)));
     $('biz-draft-name').value=draft.name;update();saveStatus('Draft loaded from this browser.');
   });
