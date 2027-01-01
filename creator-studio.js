@@ -141,8 +141,8 @@
     const p=canvasPoint(e), selected=layers.find(x=>x.id===selectedLayer);
     if(selected){
       const hx=selected.x+selected.w*selected.scale,hy=selected.y+selected.h*selected.scale;
-      const hitRadius=Math.max(22,canvas.width*.018);
-      if(Math.hypot(p.x-hx,p.y-hy)<=hitRadius){
+      const hitRadius=Math.max(48,canvas.width*.045);
+      if(p.x>=hx-hitRadius&&p.x<=hx+hitRadius&&p.y>=hy-hitRadius&&p.y<=hy+hitRadius){
         drag={mode:"resize",id:selected.id,originScale:selected.scale,originDistance:Math.hypot(p.x-selected.x,p.y-selected.y),originX:selected.x,originY:selected.y};
         canvas.setPointerCapture(e.pointerId);return;
       }
