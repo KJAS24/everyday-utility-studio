@@ -488,6 +488,7 @@ test('Personal Finance Planner records update dashboard totals and persist local
 });
 test('Finance Planner stores genuine net-worth snapshots and round-trips them in v5 backup', async ({page}) => {
   await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
   await page.locator('.finance-nav a[href="#finance-records"]').click();
   await page.locator('#finance-type').selectOption('asset');
   await page.locator('#finance-name').fill('Savings account');
