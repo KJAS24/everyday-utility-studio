@@ -809,3 +809,25 @@ test('Finance Planner dashboard keeps net worth prominent and KPI cards responsi
   const span=await primary.evaluate(el=>getComputedStyle(el).gridColumnStart);
   expect(span).toBe('span 2');
 });
+
+test('Finance Planner SIP recorded count ignores purchases outside scheduled due dates', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
+  await page.locator('#holding-name').fill('Quarterly SIP Fund');
+  await page.locator('#holding-invested').fill('15000');
+  await page.locator('#holding-current').fill('15000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await page.locator('#sip-holding').selectOption({label:'Quarterly SIP Fund'});
+  await page.locator('#sip-amount').fill('5000');
+  await page.locator('#sip-frequency').selectOption('quarterly');
+  await page.locator('#sip-start').fill('2026-10-05');
+  await page.locator('#sip-day').fill('5');
+  await page.locator('#finance-sip-form button[type="submit"]').click();
+  await page.locator('#transaction-holding').selectOption({label:'Quarterly SIP Fund'});
+  await page.locator('#transaction-type').selectOption('purchase');
+  await page.locator('#transaction-date').fill('2026-11-05');
+  await page.locator('#transaction-amount').fill('5000');
+  await page.locator('#finance-transaction-form button[type="submit"]').click();
+  await expect(page.locator('#finance-sip-list')).toContainText('1 due · 0 recorded');
+});
