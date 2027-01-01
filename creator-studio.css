@@ -150,3 +150,14 @@
 .creator-media-grid .button{align-self:flex-start}
 @media(max-width:760px){.creator-media-grid{grid-template-columns:1fr}.creator-media-grid video{max-height:280px}}
 @media(max-width:420px){.creator-media-range{grid-template-columns:1fr}}
+
+/* Multi-slide branded carousel builder */
+.creator-carousel-panel{margin-top:14px}
+.creator-carousel-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:14px;align-items:start}
+.creator-carousel-controls{display:grid;gap:10px;align-content:start}
+.creator-carousel-actions{display:flex;flex-wrap:wrap;gap:6px}
+.creator-carousel-actions .button{font-size:10px;padding:7px 9px}
+.creator-carousel-preview{background:#0c1119;border:1px solid #303a49;border-radius:12px;padding:14px;display:grid;place-items:center;min-width:0}
+#creator-carousel-canvas{display:block;width:100%;max-width:620px;height:auto;aspect-ratio:1;background:#e6f3ed;border-radius:5px;box-shadow:0 12px 40px #0006}
+.creator-carousel-controls button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:760px){.creator-carousel-layout{grid-template-columns:1fr}.creator-carousel-preview{order:-1}}
