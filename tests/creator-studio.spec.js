@@ -655,4 +655,36 @@ test.describe('Creator Studio foundation', () => {
     const actualX = Number(await page.locator('#creator-layer-x').inputValue());
     expect(Math.abs(actualX - expectedX)).toBeLessThanOrEqual(1);
   });
+
+  test('selects multiple layers, duplicates and deletes the selection as a group', async ({ page }) => {
+    for (const label of ['First group item','Second group item']) { await page.locator('#creator-add-text').click(); await page.locator('#creator-dialog-value').fill(label); await page.locator('#creator-dialog-confirm').click(); }
+    const rows=page.locator('.creator-layer-row');
+    await rows.nth(0).locator('.creator-layer-item').click();
+    await rows.nth(1).locator('.creator-layer-item').click({modifiers:['Control']});
+    await expect(page.locator('#creator-layer-selection')).toHaveText('2 layers selected');
+    await expect(page.locator('#creator-align-left')).toBeEnabled();
+    await page.locator('#creator-canvas').focus(); await page.keyboard.press('Shift+ArrowRight');
+    await page.locator('#creator-duplicate-layer').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(4);
+    await expect(page.locator('#creator-layer-selection')).toHaveText('2 layers selected');
+    await page.locator('#creator-delete-layer').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+  });
+
+  test('aligns and distributes a multi-layer selection', async ({ page }) => {
+    for (const label of ['Align A','Align B','Align C']) { await page.locator('#creator-add-text').click(); await page.locator('#creator-dialog-value').fill(label); await page.locator('#creator-dialog-confirm').click(); }
+    const rows=page.locator('.creator-layer-row');
+    await rows.nth(0).locator('.creator-layer-item').click();
+    await rows.nth(1).locator('.creator-layer-item').click({modifiers:['Control']});
+    await rows.nth(2).locator('.creator-layer-item').click({modifiers:['Control']});
+    await expect(page.locator('#creator-distribute-h')).toBeEnabled();
+    await page.locator('#creator-align-left').click();
+    await page.locator('#creator-distribute-h').click();
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Group layout test'); await page.locator('#creator-dialog-confirm').click();
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers);
+    expect(saved).toHaveLength(3);
+    expect(new Set(saved.map(x=>Math.round(x.x))).size).toBe(3);
+  });
+
 });
