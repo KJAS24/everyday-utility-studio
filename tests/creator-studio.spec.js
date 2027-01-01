@@ -377,6 +377,29 @@ test.describe('Creator Studio foundation', () => {
     expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
   });
 
+  test('applies pixelation and sharpening as saved image retouch operations', async ({ page }) => {
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#222222"/><path d="M0 0h10v60H0z M20 0h10v60H20z M40 0h10v60H40z M60 0h10v60H60z M80 0h10v60H80z" fill="#eeeeee"/></svg>';
+    await page.locator('#creator-image-upload').setInputFiles({name:'retouch.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await expect(page.locator('#creator-image-pixelate-apply')).toBeEnabled({timeout:10000});
+    await page.locator('#creator-image-pixelate').fill('24');
+    await page.locator('#creator-image-pixelate-apply').click();
+    await expect(page.locator('#creator-design-status')).toContainText('Pixelation applied locally');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Retouch test');
+    await page.locator('#creator-dialog-confirm').click();
+    const pixelated=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0].dataUrl);
+    expect(pixelated).toMatch(/^data:image\/webp;base64,/);
+    await page.locator('#creator-image-sharpen').fill('70');
+    await page.locator('#creator-image-sharpen-apply').click();
+    await expect(page.locator('#creator-design-status')).toContainText('Sharpening applied locally');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Sharpen test');
+    await page.locator('#creator-dialog-confirm').click();
+    const sharpened=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0].dataUrl);
+    expect(sharpened).toMatch(/^data:image\/webp;base64,/);
+    expect(sharpened).not.toBe(pixelated);
+  });
+
   test('removes a selected solid background locally and can restore the original', async ({ page }) => {
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#00aaff"/><rect x="35" y="15" width="30" height="30" fill="#ff2200"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'colour-key.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
