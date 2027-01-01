@@ -95,3 +95,9 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Add rectangles, rounded rectangles, circles, triangles, diamonds, stars, lines, arrows and speech bubbles as independent editable layers.
 - Shape layers can be selected, moved, resized, recoloured, duplicated, reordered, saved and exported with the design.
 - Shapes are drawn locally with Canvas; no external icon or stock-asset dependency is required.
+
+
+## Creator Studio — manual background removal
+- Image layers include a local colour-key tool with a user-selected target colour, tolerance and edge softness. It processes pixels in the browser and preserves alpha in a compact WebP image layer where the browser supports it, with browser-encoded fallback.
+- The original optimized image is retained in the local project so the effect can be reset. The colour-key result is saved with the project and included in JSON backups.
+- This is not AI segmentation: it works best on plain, evenly coloured backgrounds and may remove similar colours from the subject or leave complex edges. It does not promise clean hair/fur extraction.

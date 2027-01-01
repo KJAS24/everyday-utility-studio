@@ -377,6 +377,32 @@ test.describe('Creator Studio foundation', () => {
     expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
   });
 
+  test('removes a selected solid background locally and can restore the original', async ({ page }) => {
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="#00aaff"/><rect x="35" y="15" width="30" height="30" fill="#ff2200"/></svg>';
+    await page.locator('#creator-image-upload').setInputFiles({name:'colour-key.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await expect(page.locator('#creator-bg-remove')).toBeEnabled({timeout:10000});
+    await page.locator('#creator-bg-key-color').fill('#00aaff');
+    await page.locator('#creator-bg-tolerance').fill('8');
+    await page.locator('#creator-bg-softness').fill('12');
+    await page.locator('#creator-bg-remove').click();
+    await expect(page.locator('#creator-design-status')).toContainText('Manual colour-key removal applied');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Colour key test');
+    await page.locator('#creator-dialog-confirm').click();
+    let dataUrl=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0].dataUrl);
+    let pixels=await page.evaluate(async src=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);return {background:x.getImageData(5,5,1,1).data[3],subject:x.getImageData(50,30,1,1).data[3]};},dataUrl);
+    expect(pixels.background).toBe(0);
+    expect(pixels.subject).toBe(255);
+    await page.locator('#creator-bg-reset').click();
+    await expect(page.locator('#creator-bg-reset')).toBeDisabled();
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Colour key restored');
+    await page.locator('#creator-dialog-confirm').click();
+    dataUrl=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0].dataUrl);
+    pixels=await page.evaluate(async src=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);return x.getImageData(5,5,1,1).data[3];},dataUrl);
+    expect(pixels).toBe(255);
+  });
+
   test('adds reusable graphic shapes including stars, arrows and speech bubbles', async ({ page }) => {
     for (const shape of ['star','arrow','speech','diamond','line']) {
       await page.locator('#creator-shape-kind').selectOption(shape);
