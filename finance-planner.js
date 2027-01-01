@@ -46,6 +46,10 @@
   }
   function setDate(id){$(id).value=today();}
   ['finance-date','holding-date','goal-date','policy-renewal'].forEach(setDate);
+  const basicType=$('finance-basic-type'),basicRepeat=$('finance-basic-repeat');
+  function syncBasicRepeat(){const recurring=['income','expense'].includes(basicType.value);basicRepeat.disabled=!recurring;$('finance-basic-repeat-field').classList.toggle('finance-field-disabled',!recurring);}
+  basicType.addEventListener('change',syncBasicRepeat);syncBasicRepeat();
+  $('finance-basic-form').addEventListener('submit',e=>{e.preventDefault();const name=$('finance-basic-name').value.trim(),amount=Number($('finance-basic-amount').value),value=paise(amount),type=basicType.value;if(!name||!Number.isFinite(amount)||amount<=0||!Number.isSafeInteger(value)){$('finance-basic-status').textContent='Enter a name and a valid amount greater than zero.';return;}const category=type==='income'?'Other income':type==='expense'?'Other expense':type==='asset'?'Cash & deposits':'Other liability';records.push({id:uid(),type,name,category,amountPaise:value,date:today(),recurrence:['income','expense'].includes(type)?basicRepeat.value:'once'});save();e.target.reset();syncBasicRepeat();$('finance-basic-status').textContent='Added to your overview.';render();});
   const typeSelect=$('finance-type'),repeatSelect=$('finance-repeat');
   function syncRepeat(){const recurring=['income','expense'].includes(typeSelect.value);repeatSelect.disabled=!recurring;if(!recurring)repeatSelect.value='once';$('finance-repeat-field').classList.toggle('finance-field-disabled',!recurring);}
   typeSelect.addEventListener('change',syncRepeat);syncRepeat();
