@@ -1066,3 +1066,12 @@ test('Business Assistant script URL is versioned after the validation release', 
   await page.goto('/');
   await expect(page.locator('script[src*="business-assistant.js"]')).toHaveAttribute('src', /20270101-3/);
 });
+
+
+test('service worker cache version is advanced with the Business Assistant release', async ({page}) => {
+  await page.goto('/');
+  const response=await page.request.get('/sw.js');
+  expect(response.ok()).toBeTruthy();
+  expect(await response.text()).toContain("everyday-utility-studio-v7");
+  await expect(page.locator('script[src*="business-assistant.js"]')).toHaveAttribute('src', /20270101-3/);
+});
