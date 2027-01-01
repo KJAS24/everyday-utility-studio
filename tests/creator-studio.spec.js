@@ -56,4 +56,41 @@ test.describe('Creator Studio foundation', () => {
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/\.png$/);
   });
+
+  test('restores a valid project backup and brand kit', async ({ page }) => {
+    const backup = {
+      version: 1,
+      projects: [{
+        id: 'project-1',
+        name: 'Restored artwork',
+        savedAt: '2027-01-01T00:00:00.000Z',
+        data: { format: 'square', template: 'announcement', title: 'Restored title', subtitle: 'Restored copy', footer: '', background: '#e6f3ed', accent: '#176b62', text: '#172c3d', font: 'system' }
+      }],
+      brand: { name: 'Northstar', tagline: '', primary: '#123456', secondary: '#abcdef', website: '' }
+    };
+    await page.locator('#creator-restore-file').setInputFiles({
+      name: 'backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(backup))
+    });
+    await expect(page.locator('#creator-project-list')).toContainText('Restored artwork');
+    await expect(page.locator('#creator-library-status')).toContainText('Backup restored');
+    await page.reload();
+    await expect(page.locator('#brand-name')).toHaveValue('Northstar');
+  });
+
+  test('rejects inherited object keys as project canvas formats during restore', async ({ page }) => {
+    const backup = {
+      version: 1,
+      projects: [{ id: 'bad', name: 'Invalid format', savedAt: '2027-01-01', data: { format: 'toString' } }],
+      brand: null
+    };
+    await page.locator('#creator-restore-file').setInputFiles({
+      name: 'invalid-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(backup))
+    });
+    await expect(page.locator('#creator-library-status')).toContainText('Backup restored');
+    await expect(page.locator('#creator-project-list')).toContainText('No saved projects yet');
+  });
 });
