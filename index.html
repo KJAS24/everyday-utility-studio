@@ -85,6 +85,18 @@
     <a href="#finance-overview">Dashboard</a><a href="#finance-investments" data-enhanced-only="true">Investments</a><a href="#finance-properties" data-enhanced-only="true">Real estate</a><a href="#finance-records">Cash flow</a><a href="#finance-goals">Goals &amp; planning</a><a href="#finance-simulator">Projection</a><a href="#finance-protection" data-enhanced-only="true">Protection</a><a href="#finance-data" data-enhanced-only="true">Reports &amp; backup</a>
   </nav>
   <section id="finance-overview" class="finance-section">
+    <div class="finance-basic-entry panel" data-basic-only="true">
+      <div class="finance-section-heading"><div><h3>Quick financial snapshot</h3><p class="muted">Add an income, expense, asset or liability in a few seconds.</p></div></div>
+      <form id="finance-basic-form" class="finance-basic-form">
+        <div class="finance-form-grid">
+          <div class="field"><label for="finance-basic-type">What would you like to add?</label><select id="finance-basic-type"><option value="income">Monthly income</option><option value="expense">Monthly expense</option><option value="asset">Cash / savings asset</option><option value="liability">Loan / liability</option></select></div>
+          <div class="field"><label for="finance-basic-name">Name</label><input id="finance-basic-name" required maxlength="100" placeholder="e.g. Salary, rent, savings"></div>
+          <div class="field"><label for="finance-basic-amount">Amount (₹)</label><input id="finance-basic-amount" type="number" min="0.01" max="999999999999" step="0.01" required placeholder="e.g. 50000"></div>
+          <div class="field" id="finance-basic-repeat-field"><label for="finance-basic-repeat">Frequency</label><select id="finance-basic-repeat"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="once">One-time</option></select></div>
+        </div>
+        <button class="button" type="submit">Add to my overview</button><span id="finance-basic-status" class="finance-inline-status" role="status" aria-live="polite"></span>
+      </form>
+    </div>
     <div class="finance-section-heading"><h3>Wealth dashboard</h3><span id="finance-month-label" class="muted"></span></div>
     <div class="finance-metrics">
       <article class="finance-metric finance-primary"><span>Estimated net worth</span><strong id="finance-net-worth">₹0</strong><small>Assets less recorded liabilities</small></article>
