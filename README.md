@@ -53,6 +53,6 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Audio & Podcast Studio supports local audio decoding, waveform preview, trim points, fade-in/fade-out and WAV export.
 - Media files are processed locally. Browser codec support, memory limits and export duration vary; the video editor is a lightweight clip tool, not a full multitrack nonlinear editor.
 - Brand Kit stores reusable brand details and colours locally in the browser.
-- Project Library stores up to 50 named design projects locally and supports JSON backup and restore (25 MB import safety limit).
+- Project Library stores up to 50 named design projects locally and supports JSON backup and restore (25 MB import safety limit). Backups include saved designs, brand kit, content planner and carousel slides.
 - No design files or project data are uploaded. Browser storage is device/browser-specific and is not cloud backup or cross-device sync.
 - Video editing, audio production, AI generation and social publishing are not part of this editor-polish release; they require separate design and performance validation.
