@@ -565,16 +565,20 @@ test('homepage groups document utilities, Business Assistant and Finance Planner
 test('Finance Planner internal navigation stays inside the planner and supports browser history', async ({page}) => {
   await page.goto('/#finance-planner');
   await expect(page.locator('#finance-planner')).toBeVisible();
+  await expect(page.locator('#finance-overview')).toBeVisible();
+  await expect(page.locator('#finance-investments')).toBeHidden();
   await page.locator('.finance-nav a[href="#finance-records"]').click();
   await expect(page).toHaveURL(/#finance-records$/);
-  await expect(page.locator('#finance-planner')).toBeVisible();
-  await expect(page.locator('#finance-records')).toBeInViewport();
+  await expect(page.locator('#finance-records')).toBeVisible();
+  await expect(page.locator('#finance-overview')).toBeHidden();
   await page.locator('.finance-nav a[href="#finance-simulator"]').click();
   await expect(page).toHaveURL(/#finance-simulator$/);
   await expect(page.locator('#finance-simulator')).toBeInViewport();
+  await expect(page.locator('#finance-properties')).toBeHidden();
   await page.goBack();
   await expect(page).toHaveURL(/#finance-records$/);
-  await expect(page.locator('#finance-planner')).toBeVisible();
+  await expect(page.locator('#finance-records')).toBeVisible();
+  await expect(page.locator('#finance-overview')).toBeHidden();
 });
 
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
