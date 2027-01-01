@@ -654,6 +654,35 @@ test('Finance Planner transaction ledger persists and version 3 backup restores 
   expect((await secondDownload).suggestedFilename()).toMatch(/finance-planner-backup-.*\.json$/);
 });
 
+test('Finance Planner transaction can be edited and removed without losing other ledger entries', async ({page}) => {
+  await page.goto('/');
+  await page.locator('[data-tool="finance"]').click().catch(async()=>{});
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
+  await page.locator('#holding-name').fill('Edit Test Fund');
+  await page.locator('#holding-class').selectOption({label:'Mutual fund'}).catch(async()=>{});
+  await page.locator('#holding-invested').fill('10000');
+  await page.locator('#holding-current').fill('10500');
+  await page.locator('#holding-form button[type="submit"]').click();
+  await page.locator('#transaction-holding').selectOption({label:'Edit Test Fund'});
+  await page.locator('#transaction-date').fill('2026-05-10');
+  await page.locator('#transaction-amount').fill('1000');
+  await page.locator('#transaction-notes').fill('Original SIP');
+  await page.locator('#finance-transaction-form button[type="submit"]').click();
+  const row=page.locator('#finance-transaction-list tr').filter({hasText:'Original SIP'});
+  await row.getByRole('button',{name:/Edit transaction/}).click();
+  await page.locator('#transaction-amount').fill('1250');
+  await page.locator('#transaction-notes').fill('Corrected SIP');
+  await page.locator('#transaction-submit').click();
+  await expect(page.locator('#finance-transaction-list')).toContainText('Corrected SIP');
+  await expect(page.locator('#finance-transaction-list')).not.toContainText('Original SIP');
+  await page.reload();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
+  await expect(page.locator('#finance-transaction-list')).toContainText('Corrected SIP');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#finance-transaction-list tr').filter({hasText:'Corrected SIP'}).getByRole('button',{name:/Remove/}).click();
+  await expect(page.locator('#finance-transaction-list')).not.toContainText('Corrected SIP');
+});
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
