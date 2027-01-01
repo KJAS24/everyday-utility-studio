@@ -651,7 +651,7 @@ test('Finance Planner transaction ledger persists and version 3 backup restores 
   await page.locator('.finance-nav a[href="#finance-data"]').click();
   const secondDownload=page.waitForEvent('download');
   await page.locator('#finance-export').click();
-  expect((await secondDownload).suggestedFilename()).toMatch(/finance-planner-backup-.*\\.json$/);
+  expect((await secondDownload).suggestedFilename()).toMatch(/finance-planner-backup-.*\.json$/);
 });
 
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
