@@ -49,6 +49,7 @@ test.describe('Creator Studio foundation', () => {
   test('resizes a selected layer directly from its canvas corner handle', async ({ page }) => {
     await page.locator('#creator-add-shape').click();
     const canvas = page.locator('#creator-canvas');
+    await canvas.scrollIntoViewIfNeeded();
     const before = await page.evaluate(() => {
       const layer = JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1') || '[]');
       return document.querySelector('#creator-layer-size').value;
