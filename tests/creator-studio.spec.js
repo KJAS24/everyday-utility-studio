@@ -335,6 +335,23 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-project-list')).toContainText('No saved projects yet');
   });
 
+  test('collage maker imports, removes and exports a local multi-photo layout', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
+    const files = [1,2,3].map(n => ({name:'photo-'+n+'.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg.replace('#cc4422',n===1?'#cc4422':n===2?'#22aa88':'#3355cc'))}));
+    await page.locator('#creator-collage-files').setInputFiles(files);
+    await expect(page.locator('#creator-collage-thumbs .creator-collage-thumb')).toHaveCount(3);
+    await page.locator('#creator-collage-layout').selectOption('3');
+    await page.locator('#creator-collage-gap').fill('28');
+    await expect(page.locator('#creator-collage-gap-value')).toHaveText('28 px');
+    await expect(page.locator('#creator-collage-export')).toBeEnabled();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#creator-collage-export').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('creator-collage.png');
+    await page.locator('.creator-collage-thumb button').first().click();
+    await expect(page.locator('#creator-collage-thumbs .creator-collage-thumb')).toHaveCount(2);
+  });
+
   test('applies non-AI photo presets, touch-ups and persists them in saved image layers', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'touch-up.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});

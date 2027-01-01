@@ -51,7 +51,25 @@
 <p id="creator-adapter-status" class="creator-help" role="status" aria-live="polite">Your source artboard stays unchanged. Exports are created in this browser.</p>
 </div></div></section>
 </section>
-<section class="creator-section" id="content-studio">
+
+<section class="creator-section" id="collage-maker">
+<div class="creator-section-head"><div><div class="eyebrow">PHOTO LAYOUT LAB</div><h2>Collage maker</h2><p>Combine up to six photos into a clean grid. Reorder photos, choose a layout, tune spacing and corners, and export a high-resolution image. Everything stays on this device.</p></div><span class="creator-local-tag">LOCAL EDITOR</span></div>
+<div class="creator-collage-layout">
+<div class="creator-panel creator-collage-controls">
+<div class="creator-field"><label for="creator-collage-files">Choose photos (up to 6)</label><input id="creator-collage-files" type="file" accept="image/*" multiple></div>
+<div class="creator-field"><label for="creator-collage-layout">Grid layout</label><select id="creator-collage-layout"><option value="auto">Auto arrange</option><option value="2">Two photos · side by side</option><option value="3">Three photos</option><option value="4">Four photos · 2 × 2</option><option value="6">Six photos · 3 × 2</option></select></div>
+<div class="creator-field"><label for="creator-collage-gap">Photo spacing <output id="creator-collage-gap-value">18 px</output></label><input id="creator-collage-gap" type="range" min="0" max="64" value="18"></div>
+<div class="creator-field"><label for="creator-collage-radius">Corner roundness <output id="creator-collage-radius-value">18 px</output></label><input id="creator-collage-radius" type="range" min="0" max="80" value="18"></div>
+<div class="creator-field"><label for="creator-collage-background">Canvas background</label><input id="creator-collage-background" type="color" value="#111827"></div>
+<div class="creator-field"><label for="creator-collage-fit">Photo framing</label><select id="creator-collage-fit"><option value="cover">Fill each frame · crop edges</option><option value="contain">Show complete photo</option></select></div>
+<div class="creator-collage-actions"><button class="button" id="creator-collage-export" type="button" disabled>↓ Export collage PNG</button><button class="button secondary" id="creator-collage-clear" type="button" disabled>Clear photos</button></div>
+<p class="creator-help" id="creator-collage-status" role="status" aria-live="polite">Choose photos to start. Maximum six images; files are processed locally.</p>
+<div id="creator-collage-thumbs" class="creator-collage-thumbs" aria-label="Selected photos"></div>
+</div>
+<div class="creator-panel creator-collage-preview"><div class="creator-preview-head"><div><strong>Collage preview</strong><small>1200 × 1200 px export canvas</small></div><span class="creator-live-dot">LIVE</span></div><canvas id="creator-collage-canvas" width="1200" height="1200" aria-label="Collage preview"></canvas></div>
+</div>
+</section>
+\n<section class="creator-section" id="content-studio">
 <div class="creator-section-head"><div><div class="eyebrow">02 · CONTENT STUDIO</div><h2>Shape the message</h2><p>Organise a content idea into a useful first draft. This is a structured writing aid, not an AI-generated copy service.</p></div></div>
 <div class="creator-content-grid">
 <div class="creator-panel"><div class="creator-field"><label for="creator-topic">What are you creating?</label><input id="creator-topic" maxlength="140" placeholder="e.g. Launching a new service"></div><div class="creator-field"><label for="creator-audience">Who is it for?</label><input id="creator-audience" maxlength="120" placeholder="e.g. Local small businesses"></div><div class="creator-field"><label for="creator-channel">Content type</label><select id="creator-channel"><option value="social">Social media post</option><option value="carousel">Carousel outline</option><option value="video">Short video script</option><option value="blog">Blog outline</option><option value="email">Promotional email</option></select></div><button class="button" id="creator-outline" type="button">Build a content brief →</button></div>
@@ -91,6 +109,6 @@
 </main>
 <dialog id="creator-editor-dialog" class="creator-editor-dialog" aria-labelledby="creator-dialog-title"><form method="dialog" id="creator-editor-form"><div class="creator-dialog-head"><strong id="creator-dialog-title">Add text layer</strong><button type="button" id="creator-dialog-close" class="creator-dialog-close" aria-label="Close">×</button></div><label for="creator-dialog-value" id="creator-dialog-label">Text</label><input id="creator-dialog-value" maxlength="120" autocomplete="off"><div class="creator-dialog-actions"><button type="button" class="button secondary" id="creator-dialog-cancel">Cancel</button><button type="submit" class="button" id="creator-dialog-confirm">Add text</button></div></form></dialog>
 <footer>Creator Studio · Everyday Utility Studio · Early release foundation</footer>
-<script src="./creator-studio.js?v=20270101-8" defer></script>
-<script src="./creator-social-adapter.js?v=20270101-1" defer></script>
+<script src="./creator-studio.js?v=20270101-9" defer></script>
+<script src="./creator-social-adapter.js?v=20270101-1" defer></script>\n<script src="./creator-collage.js?v=20270101-1" defer></script>
 </body></html>
