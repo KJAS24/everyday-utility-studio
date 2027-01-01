@@ -105,7 +105,7 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-align-h').click();
     await page.locator('#creator-align-v').click();
     await page.locator('#creator-layer-down').click();
-    await expect(page.locator('#creator-layer-selection')).toContainText('Accent shape copy');
+    await expect(page.locator('#creator-layer-selection')).toContainText('Rectangle copy');
     await page.locator('#creator-delete-layer').click();
     await expect(page.locator('.creator-layer-item')).toHaveCount(1);
   });
