@@ -216,3 +216,8 @@
 #finance-planner[data-experience="enhanced"] [data-basic-only="true"]{display:none}
 #finance-planner[data-experience="basic"] .finance-quick-actions a[href="#finance-investments"],
 #finance-planner[data-experience="basic"] .finance-quick-actions a[href="#finance-properties"]{display:none}
+
+
+#finance-planner .finance-transaction-panel{margin-top:1rem}
+#finance-planner .finance-transaction-panel>p{max-width:72rem;margin:.25rem 0 1rem}
+#finance-planner #finance-transaction-list td{vertical-align:top}
