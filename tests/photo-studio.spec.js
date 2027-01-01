@@ -573,7 +573,6 @@ test('Finance Planner internal navigation stays inside the planner and supports 
   await expect(page.locator('.finance-nav a[href="#finance-investments"]')).toBeVisible();
   await page.locator('[data-finance-mode="basic"]').click();
   await expect(page.locator('#finance-investments')).toBeHidden();
-  await expect(page.locator('#finance-investments')).toBeHidden();
   await page.locator('.finance-nav a[href="#finance-records"]').click();
   await expect(page).toHaveURL(/#finance-records$/);
   await expect(page.locator('#finance-records')).toBeVisible();
@@ -590,6 +589,7 @@ test('Finance Planner internal navigation stays inside the planner and supports 
 
 test('Finance Planner V2 adds investment holdings and calculates portfolio gains and allocation', async ({page}) => {
   await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
   await page.locator('#holding-name').fill('Index Fund');
   await page.locator('#holding-invested').fill('100000');
   await page.locator('#holding-current').fill('125000');
@@ -605,6 +605,7 @@ test('Finance Planner V2 adds investment holdings and calculates portfolio gains
 });
 test('Finance Planner V2 tracks property value, rental yield and outstanding payment', async ({page}) => {
   await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
   await page.locator('#property-name').fill('Rental flat');
   await page.locator('#property-cost').fill('20000000');
   await page.locator('#property-value').fill('25000000');
@@ -619,6 +620,7 @@ test('Finance Planner V2 tracks property value, rental yield and outstanding pay
 });
 test('Finance Planner V2 saves goals and insurance policies locally and restores V2 backup', async ({page}) => {
   await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
   await page.locator('#goal-name').fill('Home purchase');
   await page.locator('#goal-target').fill('30000000');
   await page.locator('#goal-current').fill('5000000');
@@ -639,6 +641,7 @@ test('Finance Planner V2 migrates existing V1 records without losing data', asyn
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('everyday-utility-finance-v1', JSON.stringify({version:1,records:[{id:'old-1',type:'asset',name:'Old savings',category:'Cash & deposits',amountPaise:12500000,date:'2026-12-01',recurrence:'once'}]})));
   await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
   await page.reload();
   await expect(page.locator('#finance-record-count')).toContainText('1 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹1,25,000');
