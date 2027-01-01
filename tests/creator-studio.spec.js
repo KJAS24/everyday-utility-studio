@@ -547,11 +547,7 @@ test.describe('Creator Studio foundation', () => {
     await page.locator('#creator-add-text').click();
     await page.locator('#creator-dialog-value').fill('Protected headline');
     await page.locator('#creator-dialog-confirm').click();
-    const row = page.locator('.creator-layer-row').first();
-    const originalLayer = await page.evaluate(() => {
-      const canvas = document.querySelector('#creator-canvas');
-      return canvas.getAttribute('aria-label');
-    });
+    let row = page.locator('.creator-layer-row').first();
     await row.locator('.creator-layer-lock').click();
     await expect(row.locator('.creator-layer-lock')).toHaveAttribute('aria-pressed', 'true');
     await expect(row.locator('.creator-layer-item')).toBeDisabled();
@@ -559,15 +555,17 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-layer-size')).toBeDisabled();
     await expect(page.locator('#creator-delete-layer')).toBeDisabled();
     await expect(page.locator('#creator-duplicate-layer')).toBeDisabled();
-    await row.locator('.creator-layer-lock').click();
-    await expect(page.locator('#creator-layer-size')).toBeEnabled();
-    await expect(page.locator('#creator-delete-layer')).toBeEnabled();
     await page.locator('#creator-save').click();
     await page.locator('#creator-dialog-value').fill('Locked layer test');
     await page.locator('#creator-dialog-confirm').click();
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
-    expect(saved.locked).toBe(false);
-    expect(originalLayer).toBe('Live design preview');
+    expect(saved.locked).toBe(true);
+    row = page.locator('.creator-layer-row').first();
+    await row.locator('.creator-layer-lock').click();
+    await expect(row.locator('.creator-layer-item')).toBeEnabled();
+    await row.locator('.creator-layer-item').click();
+    await expect(page.locator('#creator-layer-size')).toBeEnabled();
+    await expect(page.locator('#creator-delete-layer')).toBeEnabled();
   });
 
   test('supports keyboard nudging, duplicate, delete and undo without hijacking inputs', async ({ page }) => {
