@@ -5,7 +5,7 @@
   const currentMonth = () => today().slice(0,7);
   const money = paise => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format((paise||0)/100);
   const safeText = value => String(value ?? '').trim();
-  const validDate = value => { if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value||''))return false;const d=new Date(value+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value; };
+  const validDate = value => { if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return false;const d=new Date(value+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value; };
   const valid = r => r && typeof r.id==='string' && r.id.length>0 && r.id.length<=100 && ['income','expense'].includes(r.type) && Number.isSafeInteger(r.amountPaise) && r.amountPaise>0 && r.amountPaise<=99999999900 && validDate(r.date) && typeof r.category==='string' && r.category.trim().length>0 && r.category.length<=80 && typeof r.description==='string' && r.description.length<=160 && ['one-off','recurring'].includes(r.frequency) && typeof r.payment==='string' && r.payment.length>0 && r.payment.length<=40;
   function read(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&d.version===1&&Array.isArray(d.entries)?d.entries.filter(valid):[];}catch{return [];}}
   let entries=read();
