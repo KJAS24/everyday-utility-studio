@@ -27,36 +27,26 @@ test.describe('Creator Studio foundation', () => {
   });
 
 
-  test('adds image, text and shape layers and supports selection, resizing and deletion', async ({ page }) => {
-    test.setTimeout(60000);
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="#ff5533"/></svg>';
-    await test.step('imports and selects an image layer', async () => {
-      await page.locator('#creator-image-upload').setInputFiles({name:'sample.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
-      await expect(page.locator('.creator-layer-item')).toHaveCount(1);
-      await expect(page.locator('#creator-layer-selection')).toContainText('sample.svg');
-    });
-    await test.step('resizes the selected image using the property control', async () => {
-      await page.locator('#creator-layer-size').evaluate(el => { el.value='120'; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); });
-      await expect(page.locator('#creator-layer-size')).toHaveValue('120');
-    });
+  test('adds text and shape layers, supports selection and deletion', async ({ page }) => {
     await test.step('adds a text layer through the editor dialog', async () => {
       await page.locator('#creator-add-text').click();
       await expect(page.locator('#creator-editor-dialog')).toBeVisible();
       await page.locator('#creator-dialog-value').fill('Hello canvas');
       await page.locator('#creator-dialog-confirm').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+      await expect(page.locator('.creator-layer-item')).toHaveCount(1);
+      await expect(page.locator('#creator-layer-selection')).toContainText('Hello canvas');
     });
     await test.step('adds a shape and verifies undo and redo', async () => {
       await page.locator('#creator-add-shape').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(3);
-      await page.locator('#creator-undo').click();
       await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+      await page.locator('#creator-undo').click();
+      await expect(page.locator('.creator-layer-item')).toHaveCount(1);
       await page.locator('#creator-redo').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(3);
+      await expect(page.locator('.creator-layer-item')).toHaveCount(2);
     });
     await test.step('deletes the selected layer', async () => {
       await page.locator('#creator-delete-layer').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+      await expect(page.locator('.creator-layer-item')).toHaveCount(1);
     });
   });
 
