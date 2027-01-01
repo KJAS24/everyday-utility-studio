@@ -101,3 +101,9 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Image layers include a local colour-key tool with a user-selected target colour, tolerance and edge softness. It processes pixels in the browser and preserves alpha in a compact WebP image layer where the browser supports it, with browser-encoded fallback.
 - The original optimized image is retained in the local project so the effect can be reset. The colour-key result is saved with the project and included in JSON backups.
 - This is not AI segmentation: it works best on plain, evenly coloured backgrounds and may remove similar colours from the subject or leave complex edges. It does not promise clean hair/fur extraction.
+
+
+## Creator Studio — photo retouch tools
+- Add non-AI pixelation and sharpening operations to selected image layers. Pixelation uses a user-adjustable block size; sharpening uses a user-adjustable unsharp-mask strength.
+- Both operations run locally in the browser, preserve transparency and update the editable image layer. The original image remains available through Restore original image.
+- Processing is bounded to 9 megapixels and an 8 MB encoded output to protect browser memory and local project storage.
