@@ -12,7 +12,8 @@ test.beforeEach(async ({page}, testInfo) => {
   await page.goto('/');
   const title=testInfo.title.toLowerCase();
   if (title.includes('homepage') || title.includes('launcher') || title.includes('tool tiles') || title.includes('browser history') || title.includes('business assistant')) return;
-  const target = title.includes('finance') ? 'finance-planner' :
+  const target = title.includes('everyday utilities') ? 'everyday-utilities' :
+    title.includes('finance') ? 'finance-planner' :
     title.includes('pdf') || title.includes('images to pdf') ? 'pdf-studio' :
     title.includes('signature') || title.includes('mobile layout') ? 'signature-studio' :
     title.includes('application') || title.includes('europe') || title.includes('european') ||
@@ -32,6 +33,7 @@ test('homepage presents three workspaces with document tools grouped together', 
   await expect(docs.nth(3)).toHaveAttribute('href','#pdf-studio');
   await expect(page.locator('.tool-category-feature.tile-business')).toHaveAttribute('href','#business-assistant');
   await expect(page.locator('.tool-category-feature.tile-finance')).toHaveAttribute('href','#finance-planner');
+  await expect(page.locator('.tool-category-feature.tile-utilities')).toHaveAttribute('href','#everyday-utilities');
   await expect(page.locator('.tool-hub')).toBeVisible();
   const radius=await docs.nth(0).evaluate(el=>getComputedStyle(el).borderRadius);
   expect(radius).not.toBe('0px');
