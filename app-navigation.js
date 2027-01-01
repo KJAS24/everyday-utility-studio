@@ -39,8 +39,13 @@
     render(null);
   }
   document.querySelectorAll('.tool-tile').forEach(tile=>tile.addEventListener('click',event=>{
+    const href=tile.getAttribute('href')||'';
+    // Only handle in-page workspace routes. Let standalone workspaces such as
+    // Creator Studio follow their normal document navigation.
+    if(!href.startsWith('#'))return;
     event.preventDefault();
-    const id=tile.getAttribute('href').slice(1);
+    const id=href.slice(1);
+    if(!views.includes(id))return;
     history.pushState({toolView:id},'', '#'+id);
     render(id);
   }));
