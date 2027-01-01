@@ -189,3 +189,19 @@
 #finance-planner .finance-nav a[aria-current="page"]{background:#176b62;color:#fff;border-color:#176b62}
 #finance-planner .finance-section-current>.finance-section-heading{position:sticky;top:58px;z-index:5;background:rgba(245,247,245,.96);padding:10px 0;backdrop-filter:blur(10px)}
 #finance-planner .finance-section-current .finance-entry-panel{margin-top:10px}
+
+/* Two-level experience: approachable Basic mode and full Enhanced workspace. */
+.finance-mode-switch{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 18px;margin:12px 0;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(110deg,#f6faf8,#fff)}
+.finance-mode-switch>div:first-child{display:grid;gap:3px}
+.finance-mode-switch>div:first-child strong{font-size:13px}
+.finance-mode-switch>div:first-child small,.finance-mode-description{font-size:11px;color:var(--muted)}
+.finance-mode-options{display:flex;gap:4px;padding:4px;background:#e9efec;border-radius:10px}
+.finance-mode-button{border:0;background:transparent;border-radius:7px;padding:8px 14px;font-size:12px;font-weight:750;color:#52645f;cursor:pointer}
+.finance-mode-button[aria-pressed="true"]{background:#176b62;color:white;box-shadow:0 2px 5px #153e3222}
+.finance-mode-description{grid-column:1/-1;margin:0}
+#finance-planner[data-experience="basic"] .finance-nav [data-enhanced-only="true"]{display:none}
+#finance-planner[data-experience="basic"] #finance-investments,
+#finance-planner[data-experience="basic"] #finance-properties,
+#finance-planner[data-experience="basic"] #finance-protection,
+#finance-planner[data-experience="basic"] #finance-data{display:none!important}
+@media(max-width:560px){.finance-mode-switch{grid-template-columns:1fr}.finance-mode-options{width:max-content}.finance-mode-description{grid-column:1}}
