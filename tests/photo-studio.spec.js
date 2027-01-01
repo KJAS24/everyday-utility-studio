@@ -699,6 +699,7 @@ test('Finance Planner V2 adds investment holdings and calculates portfolio gains
   await expect(page.locator('#finance-allocation')).toContainText('Mutual funds');
   await expect(page.locator('#finance-allocation')).toContainText('₹1,25,000 · 100.0%');
   await expect(page.locator('#finance-donut svg circle')).toHaveCount(1);
+  await expect(page.locator('#finance-investment-activity')).toContainText('No dated investment activity');
   await expect(page.locator('.finance-quick-actions a')).toHaveCount(4);
 });
 test('Finance Planner V2 tracks property value, rental yield and outstanding payment', async ({page}) => {
