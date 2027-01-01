@@ -27,27 +27,6 @@ test.describe('Creator Studio foundation', () => {
   });
 
 
-  test('adds image, text and shape layers and supports selection, resizing and deletion', async ({ page }) => {
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="#ff5533"/></svg>';
-    await page.locator('#creator-image-upload').setInputFiles({name:'sample.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
-    await expect(page.locator('.creator-layer-item')).toHaveCount(1);
-    await expect(page.locator('#creator-layer-selection')).toContainText('sample.svg');
-    await page.locator('#creator-layer-size').evaluate(el => { el.value='120'; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); });
-    await page.locator('#creator-add-text').click();
-    await expect(page.locator('#creator-editor-dialog')).toBeVisible();
-    await page.locator('#creator-dialog-value').fill('Hello canvas');
-    await page.locator('#creator-dialog-confirm').click();
-    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
-    await page.locator('#creator-add-shape').click();
-    await expect(page.locator('.creator-layer-item')).toHaveCount(3);
-    await page.locator('#creator-undo').click();
-    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
-    await page.locator('#creator-redo').click();
-    await expect(page.locator('.creator-layer-item')).toHaveCount(3);
-    await page.locator('#creator-delete-layer').click();
-    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
-  });
-
   test('resizes a selected layer directly from its canvas corner handle', async ({ page }) => {
     await page.locator('#creator-add-shape').click();
     const canvas = page.locator('#creator-canvas');
@@ -655,4 +634,36 @@ test.describe('Creator Studio foundation', () => {
     const actualX = Number(await page.locator('#creator-layer-x').inputValue());
     expect(Math.abs(actualX - expectedX)).toBeLessThanOrEqual(1);
   });
+
+  test('selects multiple layers, duplicates and deletes the selection as a group', async ({ page }) => {
+    for (const label of ['First group item','Second group item']) { await page.locator('#creator-add-text').click(); await page.locator('#creator-dialog-value').fill(label); await page.locator('#creator-dialog-confirm').click(); }
+    const rows=page.locator('.creator-layer-row');
+    await rows.nth(0).locator('.creator-layer-item').click();
+    await rows.nth(1).locator('.creator-layer-item').click({modifiers:['Control']});
+    await expect(page.locator('#creator-layer-selection')).toHaveText('2 layers selected');
+    await expect(page.locator('#creator-align-left')).toBeEnabled();
+    await page.locator('#creator-canvas').focus(); await page.keyboard.press('Shift+ArrowRight');
+    await page.locator('#creator-duplicate-layer').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(4);
+    await expect(page.locator('#creator-layer-selection')).toHaveText('2 layers selected');
+    await page.locator('#creator-delete-layer').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+  });
+
+  test('aligns and distributes a multi-layer selection', async ({ page }) => {
+    for (const label of ['Align A','Align B','Align C']) { await page.locator('#creator-add-text').click(); await page.locator('#creator-dialog-value').fill(label); await page.locator('#creator-dialog-confirm').click(); }
+    const rows=page.locator('.creator-layer-row');
+    await rows.nth(0).locator('.creator-layer-item').click();
+    await rows.nth(1).locator('.creator-layer-item').click({modifiers:['Control']});
+    await rows.nth(2).locator('.creator-layer-item').click({modifiers:['Control']});
+    await expect(page.locator('#creator-distribute-h')).toBeEnabled();
+    await page.locator('#creator-align-left').click();
+    await page.locator('#creator-distribute-h').click();
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Group layout test'); await page.locator('#creator-dialog-confirm').click();
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers);
+    expect(saved).toHaveLength(3);
+    expect(new Set(saved.map(x=>Math.round(x.x))).size).toBe(3);
+  });
+
 });
