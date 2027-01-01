@@ -92,3 +92,23 @@
 .creator-layer-actions button:disabled{opacity:.38;cursor:not-allowed}
 #creator-canvas{touch-action:none;cursor:grab}#creator-canvas:active{cursor:grabbing}
 @media(max-width:680px){.creator-layer-tools{padding:11px}.creator-layer-workspace{grid-template-columns:1fr}.creator-layer-actions{gap:5px}.creator-layer-actions .button{font-size:10px;padding:7px 8px}}
+
+/* Accessible editor dialogs and expanded layer controls */
+.creator-editor-dialog{width:min(440px,calc(100vw - 32px));padding:0;border:1px solid #465268;border-radius:15px;background:#171e29;color:#eef2f8;box-shadow:0 24px 80px #000b}
+.creator-editor-dialog::backdrop{background:#05080dcc;backdrop-filter:blur(4px)}
+.creator-editor-dialog form{padding:20px;display:grid;gap:13px}
+.creator-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px}
+.creator-dialog-close{border:0;background:#2a3443;color:#dce4ef;border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer}
+.creator-editor-dialog label{font-size:12px;color:#aeb9c8}
+.creator-editor-dialog input{width:100%;border:1px solid #465268;border-radius:8px;background:#0f151e;color:#fff;padding:11px;font:inherit}
+.creator-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.creator-layer-edit-grid{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:7px}
+.creator-layer-edit-grid label{font-size:10px;color:#aeb9c8}
+.creator-layer-edit-grid input[type=color]{width:100%;height:29px;padding:2px;border:1px solid #394456;background:#10151d;border-radius:6px}
+.creator-layer-edit-grid input[type=range]{width:100%;accent-color:#9b8cff}
+.creator-layer-edit-grid select{width:100%;min-width:0;padding:6px;background:#10151d;border:1px solid #394456;border-radius:6px;color:#dce4ef;font:inherit;font-size:10px}
+.creator-align-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.creator-align-tools>span{font-size:10px;color:#8e9aaa;margin-right:3px}
+.creator-align-tools .button{font-size:9px;padding:6px 8px}
+.creator-layer-actions .button{white-space:normal}
+@media(max-width:680px){.creator-editor-dialog form{padding:16px}.creator-layer-edit-grid{grid-template-columns:66px 1fr}}
