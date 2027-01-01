@@ -286,6 +286,21 @@ test.describe('Creator Studio foundation', () => {
     expect(count).toBe(1);
   });
 
+  test('exports the main artboard as JPEG and WebP with quality controls', async ({ page }) => {
+    await page.locator('#creator-export-format').selectOption('jpeg');
+    await page.locator('#creator-export-quality').fill('72');
+    await expect(page.locator('#creator-export-quality-value')).toHaveText('72%');
+    let downloadPromise=page.waitForEvent('download');
+    await page.locator('#creator-export').click();
+    expect((await downloadPromise).suggestedFilename()).toMatch(/\.jpg$/);
+    await page.locator('#creator-export-format').selectOption('webp');
+    downloadPromise=page.waitForEvent('download');
+    await page.locator('#creator-export').click();
+    expect((await downloadPromise).suggestedFilename()).toMatch(/\.(webp|png)$/);
+    await page.locator('#creator-export-format').selectOption('png');
+    await expect(page.locator('#creator-export-quality')).toBeDisabled();
+  });
+
   test('exports a PNG file', async ({ page }) => {
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#creator-export').click();
