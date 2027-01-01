@@ -648,12 +648,13 @@ test('Business Assistant saves and reuses a business profile locally', async ({p
   await expect(page.locator('#biz-place')).toHaveValue('Maharashtra');
 });
 
-test('homepage groups document utilities, Business Assistant and Finance Planner into three workspaces', async ({page}) => {
+test('homepage groups document utilities, Business Assistant, Finance Planner and Creator Studio into four workspaces', async ({page}) => {
   await page.goto('/');
   await expect(page.locator('.tool-category')).toHaveCount(1);
   await expect(page.locator('.tool-category-documents .tool-tile')).toHaveCount(4);
   await expect(page.locator('.tool-category-feature.tile-business')).toBeVisible();
   await expect(page.locator('.tool-category-feature.tile-finance')).toBeVisible();
+  await expect(page.locator('.tool-category-feature.tile-creator')).toBeVisible();
   await expect(page.locator('#documents-category-title')).toHaveText('Documents, Photos & PDF Studio');
   const firstToolHeight = await page.locator('.tool-category-documents .tool-tile').first().evaluate(el => el.getBoundingClientRect().height);
   expect(firstToolHeight).toBeLessThan(300);
