@@ -8,7 +8,7 @@
   const valid = r => r && typeof r.id==='string' && ['income','expense'].includes(r.type) && Number.isSafeInteger(r.amountPaise) && r.amountPaise>0 && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && typeof r.category==='string' && r.category.length<=80 && typeof r.description==='string' && r.description.length<=160 && ['one-off','recurring'].includes(r.frequency) && typeof r.payment==='string' && r.payment.length<=40;
   function read(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&d.version===1&&Array.isArray(d.entries)?d.entries.filter(valid):[];}catch{return [];}}
   let entries=read();
-  const write=()=>{try{localStorage.setItem(KEY,JSON.stringify({version:1,entries}));return true;}catch{return false;}};
+  const write=next=>{try{localStorage.setItem(KEY,JSON.stringify({version:1,entries:next}));return true;}catch{return false;}};
   const selectedMonth=()=>$('eu-month').value||currentMonth();
   const inMonth=r=>r.date.slice(0,7)===selectedMonth() || (r.frequency==='recurring'&&r.date.slice(0,7)<=selectedMonth());
   function status(message,error=false){const el=$('eu-status');el.textContent=message;el.style.color=error?'#a34e43':'#176b62';}
@@ -24,7 +24,7 @@
       [r.date,r.type==='income'?'Income':'Expense',r.category,r.description||'—',r.frequency==='recurring'?'Recurring monthly':'One-off',money(r.amountPaise)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
       const actions=document.createElement('td'),edit=document.createElement('button'),del=document.createElement('button');
       edit.type=del.type='button';edit.className=del.className='button secondary eu-action';edit.textContent='Edit';del.textContent='Delete';del.className='button danger eu-action';
-      edit.addEventListener('click',()=>loadEdit(r));del.addEventListener('click',()=>{entries=entries.filter(x=>x.id!==r.id);write();render();status('Entry deleted.');});
+      edit.addEventListener('click',()=>loadEdit(r));del.addEventListener('click',()=>{const next=entries.filter(x=>x.id!==r.id);if(!write(next)){status('Could not delete this entry because browser storage is unavailable.',true);return;}entries=next;render();status('Entry deleted.');});
       actions.append(edit,del);tr.append(actions);body.append(tr);
     });
     const totals=new Map();monthRows.filter(r=>r.type==='expense').forEach(r=>totals.set(r.category,(totals.get(r.category)||0)+r.amountPaise));
@@ -41,14 +41,14 @@
     const id=$('eu-edit-id').value,old=entries.find(r=>r.id===id);
     const record={id:id||'eu-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:$('eu-type').value,amountPaise:paise,date:$('eu-date').value,category:$('eu-category').value,description:safeText($('eu-description').value),frequency:$('eu-frequency').value,payment:$('eu-payment').value};
     if(!record.date||!valid(record)){status('Please check the date and entry details.',true);return;}
-    if(old)entries=entries.map(r=>r.id===id?record:r);else entries.push(record);
-    if(!write()){status('Could not save this entry. Check available browser storage.',true);return;}
-    clearForm();render();status(old?'Changes saved on this device.':'Entry saved on this device.');
+    const next=old?entries.map(r=>r.id===id?record:r):[...entries,record];
+    if(!write(next)){status('Could not save this entry. Check available browser storage.',true);return;}
+    entries=next;clearForm();render();status(old?'Changes saved on this device.':'Entry saved on this device.');
   });
   $('eu-cancel-edit').addEventListener('click',clearForm);$('eu-month').addEventListener('change',render);
   function download(name,type,data){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   $('eu-export-json').addEventListener('click',()=>download('everyday-utilities-backup.json','application/json',JSON.stringify({app:'Everyday Utility Studio',module:'Everyday Utilities',version:1,entries},null,2)));
   $('eu-export-csv').addEventListener('click',()=>{const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Date','Type','Category','Description','Frequency','Payment method','Amount INR'],...entries.map(r=>[r.date,r.type,r.category,r.description,r.frequency,r.payment,(r.amountPaise/100).toFixed(2)])];download('everyday-utilities-entries.csv','text/csv;charset=utf-8',rows.map(r=>r.map(quote).join(',')).join('\r\n'));});
-  $('eu-import-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||data.app!=='Everyday Utility Studio'||data.module!=='Everyday Utilities'||data.version!==1||!Array.isArray(data.entries)||data.entries.length>20000||!data.entries.every(valid))throw new Error('invalid');if(!confirm('Replace the current Everyday Utilities records with '+data.entries.length+' imported entries? Export a backup first if you need the current records.'))return;entries=data.entries;if(!write())throw new Error('storage');render();status('Backup restored on this device.');}catch{status('Could not restore this file. Choose a valid Everyday Utilities JSON backup.',true);}finally{event.target.value='';}});
+  $('eu-import-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||data.app!=='Everyday Utility Studio'||data.module!=='Everyday Utilities'||data.version!==1||!Array.isArray(data.entries)||data.entries.length>20000||!data.entries.every(valid)||new Set(data.entries.map(r=>r.id)).size!==data.entries.length)throw new Error('invalid');if(!confirm('Replace the current Everyday Utilities records with '+data.entries.length+' imported entries? Export a backup first if you need the current records.'))return;if(!write(data.entries))throw new Error('storage');entries=data.entries;render();status('Backup restored on this device.');}catch{status('Could not restore this file. Choose a valid Everyday Utilities JSON backup.',true);}finally{event.target.value='';}});
   render();
 })();
