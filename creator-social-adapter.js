@@ -28,14 +28,17 @@
       : Math.min(output.width / source.width, output.height / source.height);
     const width = source.width * scale, height = source.height * scale;
     ctx.drawImage(source, (output.width-width)/2, (output.height-height)/2, width, height);
+    const format = $("creator-export-format").value, mime = {png:"image/png",jpeg:"image/jpeg",webp:"image/webp"}[format] || "image/png";
+    const quality = format === "png" ? undefined : Number($("creator-export-quality").value) / 100;
     return new Promise((resolve, reject) => output.toBlob(blob => {
       if (!blob) return reject(new Error("The browser could not encode "+preset.name+"."));
+      const ext = blob.type === "image/jpeg" ? "jpg" : blob.type === "image/webp" ? "webp" : "png";
       const url = URL.createObjectURL(blob), link = document.createElement("a");
-      link.href = url; link.download = "creator-"+preset.name+".png";
+      link.href = url; link.download = "creator-"+preset.name+"."+ext;
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      resolve(blob.size);
-    }, "image/png"));
+      resolve({size:blob.size,ext});
+    }, mime, quality));
   }
   $("creator-adapter-select-all").addEventListener("click", () => checks.forEach(x => x.checked = true));
   $("creator-adapter-clear").addEventListener("click", () => checks.forEach(x => x.checked = false));
@@ -44,15 +47,15 @@
     if (!items.length) { status.textContent = "Select at least one platform format."; return; }
     const button = $("creator-adapter-export");
     button.disabled = true;
-    let total = 0, completed = 0;
+    let total = 0, completed = 0; const extensions = new Set();
     try {
       for (const item of items) {
-        const bytes = await exportPreset(item.value);
-        total += bytes; completed++;
+        const result = await exportPreset(item.value);
+        total += result.size; extensions.add(result.ext); completed++;
         status.textContent = "Exported "+completed+" of "+items.length+" formats…";
         if (completed < items.length) await new Promise(resolve => setTimeout(resolve, 350));
       }
-      status.textContent = "Done — "+completed+" PNG formats exported ("+(total/1024/1024).toFixed(1)+" MB total). Your original artboard was not changed.";
+      status.textContent = "Done — "+completed+" "+(extensions.size===1?Array.from(extensions)[0].toUpperCase():"mixed-format")+" formats exported ("+(total/1024/1024).toFixed(1)+" MB total). Your original artboard was not changed.";
     } catch (error) {
       status.textContent = "Export stopped after "+completed+" format(s): "+error.message;
     } finally { button.disabled = false; }
