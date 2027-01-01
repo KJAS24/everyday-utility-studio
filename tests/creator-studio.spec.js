@@ -178,6 +178,27 @@ test.describe('Creator Studio foundation', () => {
   });
 
 
+
+  test('builds and persists a multi-slide carousel and exports a slide PNG', async ({ page }) => {
+    const canvas = page.locator('#creator-carousel-canvas');
+    await expect(canvas).toBeVisible();
+    await expect(page.locator('#creator-carousel-indicator')).toContainText('Slide 1 of 3');
+    await page.locator('#creator-carousel-title').fill('Our first useful insight');
+    await page.locator('#creator-carousel-body').fill('Keep each message focused and practical.');
+    await page.locator('#creator-carousel-add').click();
+    await expect(page.locator('#creator-carousel-indicator')).toContainText('Slide 2 of 4');
+    await page.locator('#creator-carousel-title').fill('A new second slide');
+    await page.reload();
+    await expect(page.locator('#creator-carousel-indicator')).toContainText('Slide 1 of 4');
+    await expect(page.locator('#creator-carousel-title')).toHaveValue('Our first useful insight');
+    await page.locator('#creator-carousel-next').click();
+    await expect(page.locator('#creator-carousel-title')).toHaveValue('A new second slide');
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#creator-carousel-export').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('carousel-slide-02.png');
+  });
+
   test('shows local video trim and export controls', async ({ page }) => {
     await expect(page.locator('#creator-video-file')).toBeVisible();
     await expect(page.locator('#creator-video-export')).toBeDisabled();
