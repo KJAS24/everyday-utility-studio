@@ -27,7 +27,7 @@ test.describe('Creator Studio platform adapter', () => {
   });
 
   test('exports platform formats as JPEG using the shared quality setting', async ({ page }) => {
-    await page.locator('#platform-adapter input[type=checkbox]').uncheck();
+    await page.locator('#creator-adapter-clear').click();
     await page.locator('#platform-adapter input[value="instagram-square"]').check();
     await page.locator('#creator-export-format').selectOption('jpeg');
     await page.locator('#creator-export-quality').fill('68');
