@@ -43,8 +43,11 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 ## Creator Studio (foundation)
 - Added a separate Creator Studio workspace linked from the homepage.
 - Design Studio provides editable social canvas formats (square, portrait, landscape, LinkedIn and A4), layout starters, text and colour controls, live preview and PNG export.
+- Canvas layers support direct move/resize, duplication, ordering, alignment, undo/redo, text font/size/colour controls and image contain/cover/stretch modes.
+- Add-text and save-project flows use in-app dialogs rather than browser prompt pop-ups.
+- Images are downscaled to a maximum 2,400-pixel edge and converted to WebP where supported before being attached to a project. Browser storage quotas still vary by device; save failures are reported and users should export PNGs/backups.
 - Content Studio creates structured briefs for social posts, carousels, short videos, blogs and promotional emails. It is a writing scaffold, not an AI generation service.
 - Brand Kit stores reusable brand details and colours locally in the browser.
-- Project Library stores up to 50 named design projects locally and supports JSON backup and restore.
+- Project Library stores up to 50 named design projects locally and supports JSON backup and restore (25 MB import safety limit).
 - No design files or project data are uploaded. Browser storage is device/browser-specific and is not cloud backup or cross-device sync.
-- Video editing, audio production, AI generation, advanced layered editing and social publishing are not part of this foundation release; they require separate design and performance validation.
+- Video editing, audio production, AI generation and social publishing are not part of this editor-polish release; they require separate design and performance validation.

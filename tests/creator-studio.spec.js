@@ -33,8 +33,10 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('.creator-layer-item')).toHaveCount(1);
     await expect(page.locator('#creator-layer-selection')).toContainText('sample.svg');
     await page.locator('#creator-layer-size').evaluate(el => { el.value='120'; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); });
-    page.once('dialog', dialog => dialog.accept('Hello canvas'));
     await page.locator('#creator-add-text').click();
+    await expect(page.locator('#creator-editor-dialog')).toBeVisible();
+    await page.locator('#creator-dialog-value').fill('Hello canvas');
+    await page.locator('#creator-dialog-confirm').click();
     await expect(page.locator('.creator-layer-item')).toHaveCount(2);
     await page.locator('#creator-add-shape').click();
     await expect(page.locator('.creator-layer-item')).toHaveCount(3);
@@ -71,14 +73,55 @@ test.describe('Creator Studio foundation', () => {
   test('saves and reopens image layers from the local project library', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><circle cx="40" cy="30" r="28" fill="#28a7a0"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'saved-image.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
-    page.once('dialog', dialog => dialog.accept('Image composition'));
     await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Image composition');
+    await page.locator('#creator-dialog-confirm').click();
     await expect(page.locator('#creator-project-list')).toContainText('Image composition');
     await page.reload();
     await page.locator('.creator-project-card button', {hasText:'Open project'}).click();
     await expect(page.locator('.creator-layer-item')).toHaveCount(1);
     const rendered = await page.locator('#creator-canvas').evaluate(el => el.toDataURL());
     expect(rendered).toContain('data:image/png');
+  });
+
+
+  test('uses an in-app dialog to add text and save a project', async ({ page }) => {
+    await page.locator('#creator-add-text').click();
+    await expect(page.locator('#creator-editor-dialog')).toBeVisible();
+    await page.locator('#creator-dialog-value').fill('A thoughtful message');
+    await page.locator('#creator-dialog-confirm').click();
+    await expect(page.locator('.creator-layer-item')).toContainText('A thoughtful message');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Dialog project');
+    await page.locator('#creator-dialog-confirm').click();
+    await expect(page.locator('#creator-project-list')).toContainText('Dialog project');
+  });
+
+  test('duplicates, reorders and aligns selected layers', async ({ page }) => {
+    await page.locator('#creator-add-shape').click();
+    await page.locator('#creator-duplicate-layer').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+    await page.locator('#creator-layer-up').click();
+    await page.locator('#creator-align-h').click();
+    await page.locator('#creator-align-v').click();
+    await page.locator('#creator-layer-down').click();
+    await expect(page.locator('#creator-layer-selection')).toContainText('Accent shape copy');
+    await page.locator('#creator-delete-layer').click();
+    await expect(page.locator('.creator-layer-item')).toHaveCount(1);
+  });
+
+  test('exposes text styling and image fit controls for the selected layer', async ({ page }) => {
+    await page.locator('#creator-add-text').click();
+    await page.locator('#creator-dialog-value').fill('Styled title');
+    await page.locator('#creator-dialog-confirm').click();
+    await page.locator('#creator-layer-font').selectOption('serif');
+    await page.locator('#creator-layer-text-size').fill('96');
+    await expect(page.locator('#creator-layer-font')).toHaveValue('serif');
+    await expect(page.locator('#creator-layer-text-size')).toHaveValue('96');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="#44aacc"/></svg>';
+    await page.locator('#creator-image-upload').setInputFiles({name:'fit-image.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await page.locator('#creator-image-fit').selectOption('cover');
+    await expect(page.locator('#creator-image-fit')).toHaveValue('cover');
   });
 
   test('updates the design preview when the heading changes', async ({ page }) => {
@@ -109,8 +152,9 @@ test.describe('Creator Studio foundation', () => {
   });
 
   test('saves a project and lists it in the local library', async ({ page }) => {
-    page.once('dialog', dialog => dialog.accept('Launch artwork'));
     await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Launch artwork');
+    await page.locator('#creator-dialog-confirm').click();
     await expect(page.locator('#creator-project-list')).toContainText('Launch artwork');
     const count = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1')).length);
     expect(count).toBe(1);
