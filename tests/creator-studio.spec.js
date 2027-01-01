@@ -15,6 +15,17 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-dimensions')).toContainText('1,080 × 1,920');
   });
 
+  test('uses visual format and template cards in the editor', async ({ page }) => {
+    await expect(page.locator('.creator-format-card')).toHaveCount(5);
+    await expect(page.locator('.creator-template-card')).toHaveCount(4);
+    await page.locator('[data-format="portrait"]').click();
+    await expect(page.locator('#creator-canvas')).toHaveAttribute('height', '1920');
+    await expect(page.locator('[data-format="portrait"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-template="quote"]').click();
+    await expect(page.locator('#creator-title')).toHaveValue('Make room for good ideas.');
+    await expect(page.locator('[data-template="quote"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('updates the design preview when the heading changes', async ({ page }) => {
     const before = await page.locator('#creator-canvas').evaluate(el => el.toDataURL());
     await page.locator('#creator-title').fill('A fresh creator studio design');
