@@ -1001,11 +1001,11 @@ test('Everyday Utilities records income and expenses, updates monthly totals and
   await page.locator('#eu-entry-form button[type="submit"]').click();
   await expect(page.locator('#eu-month-expense')).toHaveText('₹1,250');
   await expect(page.locator('#eu-month-balance')).toHaveText('₹48,750');
-  await page.locator('#eu-entry-list button').filter({hasText:'Edit'}).last().click();
+  await page.locator('#eu-entry-list tr').filter({hasText:'Groceries'}).getByRole('button',{name:'Edit'}).click();
   await page.locator('#eu-amount').fill('1500');
   await page.locator('#eu-entry-form button[type="submit"]').click();
   await expect(page.locator('#eu-month-expense')).toHaveText('₹1,500');
-  await expect(page.locator('#eu-entry-list tr')).toHaveCount(3);
+  await expect(page.locator('#eu-entry-list tr')).toHaveCount(2);
 });
 
 test('Everyday Utilities supports recurring monthly entries, deletion and JSON backup restore', async ({page}) => {
