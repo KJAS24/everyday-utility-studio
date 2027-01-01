@@ -697,6 +697,7 @@ test('Finance Planner V2 adds investment holdings and calculates portfolio gains
   await expect(page.locator('#finance-gain-total')).toContainText('₹25,000');
   await expect(page.locator('#finance-return-total')).toHaveText('25.00%');
   await expect(page.locator('#finance-allocation')).toContainText('Mutual funds');
+  await expect(page.locator('#finance-allocation')).toContainText('₹1,25,000 · 100.0%');
   await expect(page.locator('#finance-donut svg circle')).toHaveCount(1);
   await expect(page.locator('.finance-quick-actions a')).toHaveCount(4);
 });
