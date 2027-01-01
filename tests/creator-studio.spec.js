@@ -46,6 +46,28 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('.creator-layer-item')).toHaveCount(2);
   });
 
+  test('resizes a selected layer directly from its canvas corner handle', async ({ page }) => {
+    await page.locator('#creator-add-shape').click();
+    const canvas = page.locator('#creator-canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => {
+      const layer = JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1') || '[]');
+      return document.querySelector('#creator-layer-size').value;
+    });
+    const rect = await canvas.boundingBox();
+    const dims = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
+    const scaleX = rect.width / dims.width;
+    const scaleY = rect.height / dims.height;
+    const start = { x: rect.x + (dims.width * .15 + dims.width * .28) * scaleX, y: rect.y + (dims.height * .18 + dims.height * .16) * scaleY };
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 70, start.y + 55, { steps: 4 });
+    await page.mouse.up();
+    const after = await page.locator('#creator-layer-size').inputValue();
+    expect(Number(after)).toBeGreaterThan(Number(before));
+    await expect(page.locator('#creator-undo')).toBeEnabled();
+  });
+
   test('saves and reopens image layers from the local project library', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><circle cx="40" cy="30" r="28" fill="#28a7a0"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'saved-image.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});

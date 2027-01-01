@@ -57,7 +57,7 @@
   }
   function render() {
     const s = state(), [w,h] = formats[s.format];
-    canvas.width = w; canvas.height = h;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     $("creator-dimensions").textContent = w.toLocaleString() + " × " + h.toLocaleString() + " px";
     ctx.fillStyle = s.background; ctx.fillRect(0,0,w,h);
     const margin = w * .095, short = Math.min(w,h);
@@ -137,8 +137,36 @@
   $("creator-layer-size").addEventListener("change",()=>{pushHistory();renderLayerList();});
   $("creator-undo").addEventListener("click",()=>restoreHistory(historyIndex-1));
   $("creator-redo").addEventListener("click",()=>restoreHistory(historyIndex+1));
-  canvas.addEventListener("pointerdown",e=>{const p=canvasPoint(e);const layer=[...layers].reverse().find(x=>layerHit(x,p.x,p.y));if(!layer){selectedLayer=null;render();renderLayerList();return;}selectedLayer=layer.id;drag={id:layer.id,x:p.x,y:p.y,originX:layer.x,originY:layer.y};canvas.setPointerCapture(e.pointerId);render();renderLayerList();});
-  canvas.addEventListener("pointermove",e=>{if(!drag)return;const p=canvasPoint(e),layer=layers.find(x=>x.id===drag.id);if(!layer)return;layer.x=Math.max(0,Math.min(canvas.width-layer.w*layer.scale,drag.originX+p.x-drag.x));layer.y=Math.max(0,Math.min(canvas.height-layer.h*layer.scale,drag.originY+p.y-drag.y));render();});
+  canvas.addEventListener("pointerdown",e=>{
+    const p=canvasPoint(e);
+    const selected=layers.find(x=>x.id===selectedLayer);
+    const hitLayer=selected||[...layers].reverse().find(x=>layerHit(x,p.x,p.y));
+    if(hitLayer){
+      const hx=hitLayer.x+hitLayer.w*hitLayer.scale,hy=hitLayer.y+hitLayer.h*hitLayer.scale;
+      const hitRadius=Math.max(64,canvas.width*.06);
+      if(p.x>=hx-hitRadius&&p.x<=hx+hitRadius&&p.y>=hy-hitRadius&&p.y<=hy+hitRadius){
+        selectedLayer=hitLayer.id;
+        drag={mode:"resize",id:hitLayer.id,originScale:hitLayer.scale,originDistance:Math.hypot(p.x-hitLayer.x,p.y-hitLayer.y),originX:hitLayer.x,originY:hitLayer.y};
+        canvas.setPointerCapture(e.pointerId);renderLayerList();return;
+      }
+    }
+    const layer=[...layers].reverse().find(x=>layerHit(x,p.x,p.y));
+    if(!layer){selectedLayer=null;render();renderLayerList();return;}
+    selectedLayer=layer.id;drag={mode:"move",id:layer.id,x:p.x,y:p.y,originX:layer.x,originY:layer.y};
+    canvas.setPointerCapture(e.pointerId);render();renderLayerList();
+  });
+  canvas.addEventListener("pointermove",e=>{
+    if(!drag)return;
+    const p=canvasPoint(e),layer=layers.find(x=>x.id===drag.id);if(!layer)return;
+    if(drag.mode==="resize"){
+      const distance=Math.hypot(p.x-drag.originX,p.y-drag.originY);
+      layer.scale=Math.max(.1,Math.min(3,drag.originScale*distance/Math.max(1,drag.originDistance)));
+    }else{
+      layer.x=Math.max(0,Math.min(canvas.width-layer.w*layer.scale,drag.originX+p.x-drag.x));
+      layer.y=Math.max(0,Math.min(canvas.height-layer.h*layer.scale,drag.originY+p.y-drag.y));
+    }
+    render();
+  });
   canvas.addEventListener("pointerup",()=>{if(drag){drag=null;pushHistory();renderLayerList();}});
   canvas.addEventListener("pointercancel",()=>{drag=null;});
   $("creator-outline").addEventListener("click",makeBrief);
