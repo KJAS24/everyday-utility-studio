@@ -703,7 +703,7 @@ test.describe('Persistent layer groups', () => {
   test('selecting one grouped layer selects its group and undo restores grouping', async ({ page }) => {
     await page.locator('#creator-add-shape').click();
     await page.locator('#creator-duplicate-layer').click();
-    await page.locator('.creator-layer-item').nth(0).click({ modifiers: ['Control'] });
+    await page.locator('.creator-layer-item').nth(1).click({ modifiers: ['Control'] });
     await page.locator('#creator-group-layer').click();
     await page.locator('#creator-undo').click();
     await expect(page.locator('.creator-layer-group-tag')).toHaveCount(0);
