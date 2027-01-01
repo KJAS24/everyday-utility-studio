@@ -982,3 +982,65 @@ test('Finance Planner salary build-up and capital deployment scenarios calculate
   await expect(page.locator('#capital-total-percent')).toHaveText('110.0%');
   await expect(page.locator('#capital-plan-note')).toContainText('exceeds');
 });
+
+
+test('Business Assistant rejects GST rates above 100 percent before printing', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-seller').fill('Example Services');
+  await page.locator('#biz-customer').fill('Customer One');
+  await page.locator('#biz-seller-gstin').fill('27ABCDE1234F1Z5');
+  await page.locator('#biz-items input[data-field="gst"]').first().fill('101');
+  await page.locator('#biz-print').click();
+  await expect(page.locator('#biz-status')).toContainText('GST rate (0–100%)');
+});
+
+test('Business Assistant validates entered GSTIN format before printing', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-seller').fill('Example Services');
+  await page.locator('#biz-customer').fill('Customer One');
+  await page.locator('#biz-seller-gstin').fill('123');
+  await page.locator('#biz-print').click();
+  await expect(page.locator('#biz-status')).toContainText('supplier GSTIN format appears invalid');
+});
+
+test('Business Assistant requires place-of-supply state and code for interstate GST printing', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-seller').fill('Example Services');
+  await page.locator('#biz-customer').fill('Customer One');
+  await page.locator('#biz-seller-gstin').fill('27ABCDE1234F1Z5');
+  await page.locator('#biz-tax-mode').selectOption('inter');
+  await page.locator('#biz-print').click();
+  await expect(page.locator('#biz-status')).toContainText('place-of-supply state name and its two-digit state code');
+  await page.locator('#biz-place').fill('Tamil Nadu');
+  await page.locator('#biz-place-code').fill('33');
+  await expect(page.locator('#biz-preview-place')).toContainText('Tamil Nadu (33)');
+  await page.locator('#biz-reverse-charge').selectOption('yes');
+  await expect(page.locator('#biz-preview-reverse-charge')).toHaveText('Reverse charge: Yes');
+});
+
+test('Business Assistant converts a quotation into a fresh invoice draft without losing line items', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-document-type').selectOption('Quotation');
+  await page.locator('#biz-document-number').fill('QT-2027-001');
+  await page.locator('#biz-seller').fill('Example Services');
+  await page.locator('#biz-customer').fill('Customer One');
+  await page.locator('#biz-items input[data-field="description"]').first().fill('Consulting');
+  await page.locator('#biz-items input[data-field="rate"]').first().fill('2500');
+  await page.locator('#biz-convert-quotation').click();
+  await expect(page.locator('#biz-document-type')).toHaveValue('Invoice');
+  await expect(page.locator('#biz-document-number')).toHaveValue('');
+  await expect(page.locator('#biz-items input[data-field="description"]').first()).toHaveValue('Consulting');
+  await expect(page.locator('#biz-items input[data-field="rate"]').first()).toHaveValue('2500');
+  await expect(page.locator('#biz-status')).toContainText('Enter a new invoice number');
+});
+
+test('Business Assistant rejects a due date earlier than the issue date', async ({page}) => {
+  await page.locator('.tool-tile.tile-business').click();
+  await page.locator('#biz-seller').fill('Example Services');
+  await page.locator('#biz-customer').fill('Customer One');
+  await page.locator('#biz-seller-gstin').fill('27ABCDE1234F1Z5');
+  await page.locator('#biz-date').fill('2027-01-10');
+  await page.locator('#biz-due-date').fill('2027-01-09');
+  await page.locator('#biz-print').click();
+  await expect(page.locator('#biz-status')).toContainText('cannot be earlier than the document date');
+});
