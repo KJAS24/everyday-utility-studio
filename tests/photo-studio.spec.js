@@ -486,6 +486,22 @@ test('Personal Finance Planner records update dashboard totals and persist local
   await expect(page.locator('#finance-record-count')).toContainText('4 records');
   await expect(page.locator('#finance-net-worth')).toContainText('₹4,00,000');
 });
+test('Finance Planner edits recurring cash-flow records in place', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('.finance-nav a[href="#finance-records"]').click();
+  await page.locator('#finance-name').fill('Salary');
+  await page.locator('#finance-amount').fill('90000');
+  await page.locator('#finance-repeat').selectOption('monthly');
+  await page.locator('#finance-record-form button[type="submit"]').click();
+  await page.getByRole('button',{name:'Edit record Salary'}).click();
+  await page.locator('#finance-amount').fill('95000');
+  await page.locator('#finance-record-submit').click();
+  await expect(page.locator('#finance-record-count')).toHaveText('1 records');
+  await expect(page.locator('#finance-income')).toContainText('₹95,000');
+  await expect(page.locator('#finance-record-list')).toContainText('monthly');
+  await page.reload();
+  await expect(page.locator('#finance-record-list')).toContainText('₹95,000');
+});
 test('Finance Planner can edit investment holding valuations and property details without duplicating entries', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
