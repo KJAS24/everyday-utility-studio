@@ -542,6 +542,51 @@ test.describe('Creator Studio foundation', () => {
     expect(saved.vignette).toBe(0);
   });
 
+
+  test('locks layers against direct editing and persists their lock state', async ({ page }) => {
+    await page.locator('#creator-add-text').click();
+    await page.locator('#creator-dialog-value').fill('Protected headline');
+    await page.locator('#creator-dialog-confirm').click();
+    let row = page.locator('.creator-layer-row').first();
+    await row.locator('.creator-layer-lock').click();
+    await expect(row.locator('.creator-layer-lock')).toHaveAttribute('aria-pressed', 'true');
+    await expect(row.locator('.creator-layer-item')).toBeDisabled();
+    await expect(page.locator('#creator-layer-selection')).toContainText('No layer selected');
+    await expect(page.locator('#creator-layer-size')).toBeDisabled();
+    await expect(page.locator('#creator-delete-layer')).toBeDisabled();
+    await expect(page.locator('#creator-duplicate-layer')).toBeDisabled();
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Locked layer test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
+    expect(saved.locked).toBe(true);
+    row = page.locator('.creator-layer-row').first();
+    await row.locator('.creator-layer-lock').click();
+    await expect(row.locator('.creator-layer-item')).toBeEnabled();
+    await row.locator('.creator-layer-item').click();
+    await expect(page.locator('#creator-layer-size')).toBeEnabled();
+    await expect(page.locator('#creator-delete-layer')).toBeEnabled();
+  });
+
+  test('supports keyboard nudging, duplicate, delete and undo without hijacking inputs', async ({ page }) => {
+    await page.locator('#creator-add-text').click();
+    await page.locator('#creator-dialog-value').fill('Keyboard headline');
+    await page.locator('#creator-dialog-confirm').click();
+    await page.locator('#creator-canvas').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Control+d');
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+    await page.keyboard.press('Delete');
+    await expect(page.locator('.creator-layer-item')).toHaveCount(1);
+    await page.keyboard.press('Control+z');
+    await expect(page.locator('.creator-layer-item')).toHaveCount(2);
+    await page.locator('#creator-title').focus();
+    const initial = await page.locator('#creator-title').inputValue();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#creator-title')).toBeFocused();
+    await expect(page.locator('#creator-title')).toHaveValue(initial);
+  });
+
   test('supports crop aspect ratios and focal positioning', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'crop-test.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
