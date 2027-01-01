@@ -607,7 +607,7 @@ test('Finance Planner Basic quick entry updates dashboard and remains available 
   await expect(page.locator('#finance-record-list')).toContainText('monthly');
 });
 
-test('Finance Planner transaction ledger persists and version 3 backup restores editable data', async ({page}) => {
+test('Finance Planner transaction ledger persists and version 4 backup restores editable data', async ({page}) => {
   await page.goto('/#finance-planner');
   await page.locator('[data-finance-mode="enhanced"]').click();
   await page.locator('.finance-nav a[href="#finance-investments"]').click();
@@ -628,7 +628,7 @@ test('Finance Planner transaction ledger persists and version 3 backup restores 
   await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
   const backup=await page.evaluate(()=>localStorage.getItem('everyday-utility-finance-v1'));
   const parsed=JSON.parse(backup);
-  expect(parsed.version).toBe(3);
+  expect(parsed.version).toBe(4);
   expect(parsed.transactions).toHaveLength(1);
   expect(parsed.transactions[0].amountPaise).toBe(500000);
   await page.locator('.finance-nav a[href="#finance-data"]').click();
