@@ -235,7 +235,7 @@ test.describe('Creator Studio foundation', () => {
     const downloadPromise=page.waitForEvent('download',{timeout:15000});
     await page.locator('#creator-video-export').click();
     const download=await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/\\.webm$/);
+    expect(download.suggestedFilename()).toMatch(/\.webm$/);
   });
 
   test('shows local video trim and export controls', async ({ page }) => {
