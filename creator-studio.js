@@ -137,8 +137,33 @@
   $("creator-layer-size").addEventListener("change",()=>{pushHistory();renderLayerList();});
   $("creator-undo").addEventListener("click",()=>restoreHistory(historyIndex-1));
   $("creator-redo").addEventListener("click",()=>restoreHistory(historyIndex+1));
-  canvas.addEventListener("pointerdown",e=>{const p=canvasPoint(e);const layer=[...layers].reverse().find(x=>layerHit(x,p.x,p.y));if(!layer){selectedLayer=null;render();renderLayerList();return;}selectedLayer=layer.id;drag={id:layer.id,x:p.x,y:p.y,originX:layer.x,originY:layer.y};canvas.setPointerCapture(e.pointerId);render();renderLayerList();});
-  canvas.addEventListener("pointermove",e=>{if(!drag)return;const p=canvasPoint(e),layer=layers.find(x=>x.id===drag.id);if(!layer)return;layer.x=Math.max(0,Math.min(canvas.width-layer.w*layer.scale,drag.originX+p.x-drag.x));layer.y=Math.max(0,Math.min(canvas.height-layer.h*layer.scale,drag.originY+p.y-drag.y));render();});
+  canvas.addEventListener("pointerdown",e=>{
+    const p=canvasPoint(e), selected=layers.find(x=>x.id===selectedLayer);
+    if(selected){
+      const hx=selected.x+selected.w*selected.scale,hy=selected.y+selected.h*selected.scale;
+      const hitRadius=Math.max(22,canvas.width*.018);
+      if(Math.hypot(p.x-hx,p.y-hy)<=hitRadius){
+        drag={mode:"resize",id:selected.id,originScale:selected.scale,originDistance:Math.hypot(selected.w,selected.h),originX:selected.x,originY:selected.y};
+        canvas.setPointerCapture(e.pointerId);return;
+      }
+    }
+    const layer=[...layers].reverse().find(x=>layerHit(x,p.x,p.y));
+    if(!layer){selectedLayer=null;render();renderLayerList();return;}
+    selectedLayer=layer.id;drag={mode:"move",id:layer.id,x:p.x,y:p.y,originX:layer.x,originY:layer.y};
+    canvas.setPointerCapture(e.pointerId);render();renderLayerList();
+  });
+  canvas.addEventListener("pointermove",e=>{
+    if(!drag)return;
+    const p=canvasPoint(e),layer=layers.find(x=>x.id===drag.id);if(!layer)return;
+    if(drag.mode==="resize"){
+      const distance=Math.hypot(p.x-drag.originX,p.y-drag.originY);
+      layer.scale=Math.max(.1,Math.min(3,distance/Math.max(1,drag.originDistance)));
+    }else{
+      layer.x=Math.max(0,Math.min(canvas.width-layer.w*layer.scale,drag.originX+p.x-drag.x));
+      layer.y=Math.max(0,Math.min(canvas.height-layer.h*layer.scale,drag.originY+p.y-drag.y));
+    }
+    render();
+  });
   canvas.addEventListener("pointerup",()=>{if(drag){drag=null;pushHistory();renderLayerList();}});
   canvas.addEventListener("pointercancel",()=>{drag=null;});
   $("creator-outline").addEventListener("click",makeBrief);
