@@ -617,13 +617,16 @@ test('Finance Planner transaction ledger persists and version 4 backup restores 
   await page.locator('#finance-holding-form button[type="submit"]').click();
   await page.locator('#transaction-holding').selectOption({label:'Balanced Fund'});
   await page.locator('#transaction-type').selectOption('purchase');
-  await page.locator('#transaction-date').fill('2026-04-15');
+  const today = await page.evaluate(() => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'); });
+  await page.locator('#transaction-date').fill(today);
   await page.locator('#transaction-amount').fill('5000');
   await page.locator('#transaction-units').fill('25');
   await page.locator('#transaction-nav').fill('200');
   await page.locator('#transaction-notes').fill('Monthly SIP');
   await page.locator('#finance-transaction-form button[type="submit"]').click();
   await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
+  await expect(page.locator('#finance-investment-activity .finance-activity-purchase')).toHaveCount(6);
+  await expect(page.locator('#finance-investment-activity')).not.toContainText('No dated investment activity');
   await page.reload();
   await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
   const backup=await page.evaluate(()=>localStorage.getItem('everyday-utility-finance-v1'));
