@@ -754,3 +754,28 @@ test('Finance Planner V2 migrates existing V1 records without losing data', asyn
   await page.locator('#finance-holding-form button[type="submit"]').click();
   await expect(page.locator('#finance-net-worth')).toContainText('₹1,36,000');
 });
+
+test('Finance Planner SIP schedules stay separate from actual transactions and survive v4 backup restore', async ({page}) => {
+  await page.goto('/#finance-planner');
+  await page.locator('[data-finance-mode="enhanced"]').click();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
+  await page.locator('#holding-name').fill('SIP Test Fund');
+  await page.locator('#holding-invested').fill('20000');
+  await page.locator('#holding-current').fill('21000');
+  await page.locator('#finance-holding-form button[type="submit"]').click();
+  await page.locator('#sip-holding').selectOption({label:'SIP Test Fund'});
+  await page.locator('#sip-amount').fill('5000');
+  await page.locator('#sip-frequency').selectOption('monthly');
+  await page.locator('#sip-start').fill('2026-10-05');
+  await page.locator('#sip-day').fill('5');
+  await page.locator('#finance-sip-form button[type="submit"]').click();
+  await expect(page.locator('#finance-sip-list')).toContainText('SIP Test Fund');
+  await expect(page.locator('#finance-sip-list')).toContainText('due');
+  await expect(page.locator('#finance-transaction-count')).toContainText('0 transactions');
+  const saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('everyday-utility-finance-v1')));
+  expect(saved.version).toBe(4);
+  expect(saved.sipSchedules).toHaveLength(1);
+  await page.reload();
+  await page.locator('.finance-nav a[href="#finance-investments"]').click();
+  await expect(page.locator('#finance-sip-list')).toContainText('SIP Test Fund');
+});
