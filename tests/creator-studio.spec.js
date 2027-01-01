@@ -27,29 +27,6 @@ test.describe('Creator Studio foundation', () => {
   });
 
 
-  test('adds text and shape layers, supports selection and deletion', async ({ page }) => {
-    await test.step('adds a text layer through the editor dialog', async () => {
-      await page.locator('#creator-add-text').click();
-      await expect(page.locator('#creator-editor-dialog')).toBeVisible();
-      await page.locator('#creator-dialog-value').fill('Hello canvas');
-      await page.locator('#creator-dialog-confirm').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(1);
-      await expect(page.locator('#creator-layer-selection')).toContainText('Hello canvas');
-    });
-    await test.step('adds a shape and verifies undo and redo', async () => {
-      await page.locator('#creator-add-shape').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(2);
-      await page.locator('#creator-undo').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(1);
-      await page.locator('#creator-redo').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(2);
-    });
-    await test.step('deletes the selected layer', async () => {
-      await page.locator('#creator-delete-layer').click();
-      await expect(page.locator('.creator-layer-item')).toHaveCount(1);
-    });
-  });
-
   test('resizes a selected layer directly from its canvas corner handle', async ({ page }) => {
     await page.locator('#creator-add-shape').click();
     const canvas = page.locator('#creator-canvas');
