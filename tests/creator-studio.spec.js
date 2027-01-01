@@ -418,6 +418,7 @@ test.describe('Creator Studio foundation', () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-export-format').selectOption('jpeg');
     await page.locator('#creator-collage-files').setInputFiles({name:'collage-photo.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await expect(page.locator('#creator-collage-export')).toBeEnabled({timeout:10000});
     const downloadPromise=page.waitForEvent('download');
     await page.locator('#creator-collage-export').click();
     expect((await downloadPromise).suggestedFilename()).toBe('creator-collage.jpg');
