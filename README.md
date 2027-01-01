@@ -56,3 +56,10 @@ Photo resizing/compression, signature preparation and PDF Studio operations are 
 - Project Library stores up to 50 named design projects locally and supports JSON backup and restore (25 MB import safety limit). Backups include saved designs, brand kit, content planner and carousel slides.
 - No design files or project data are uploaded. Browser storage is device/browser-specific and is not cloud backup or cross-device sync.
 - Video editing, audio production, AI generation and social publishing are not part of this editor-polish release; they require separate design and performance validation.
+
+
+## Creator Studio — multi-platform format adapter
+- Adapt the current design artboard into Instagram square and portrait, Story/Reel, LinkedIn, YouTube thumbnail and Pinterest formats.
+- Choose between fitting the complete artwork (with a selected background) or filling the target frame with a centred crop.
+- Export multiple selected platform-ready PNGs in one action; the original artboard is not modified.
+- All adaptation and export happens in the browser. This is a visual format adaptation tool, not a guarantee that every platform's live specifications or safe zones remain unchanged.

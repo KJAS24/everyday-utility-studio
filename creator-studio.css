@@ -163,3 +163,27 @@
 @media(max-width:760px){.creator-carousel-layout{grid-template-columns:1fr}.creator-carousel-preview{order:-1}}
 
 .creator-layer-edit-grid button#creator-image-flip{grid-column:1/-1;justify-self:start;font-size:10px;padding:7px 10px}
+
+
+/* Multi-platform social format adapter */
+.creator-adapter-panel{margin:14px 0 0;background:linear-gradient(145deg,#171f2b,#121923);border:1px solid #344052}
+.creator-adapter-panel .creator-section-head{margin-bottom:13px}
+.creator-adapter-panel h3{font-size:16px;margin:0 0 5px;color:#eef2f8}
+.creator-adapter-panel .creator-section-head p{font-size:11px;color:#94a1b2;margin:4px 0 0;max-width:680px}
+.creator-adapter-options{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
+.creator-adapter-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.creator-adapter-presets label{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #303a49;background:#10151d;border-radius:9px;cursor:pointer}
+.creator-adapter-presets label:has(input:checked){border-color:#8e80ef;background:#211f34}
+.creator-adapter-presets input{accent-color:#a395ff}
+.creator-adapter-presets span{display:grid;gap:3px}
+.creator-adapter-presets strong{font-size:11px;color:#e7edf5}
+.creator-adapter-presets small{font-size:9px;color:#8e9aaa}
+.creator-adapter-controls{display:grid;align-content:start;gap:8px}
+.creator-adapter-controls .creator-field{margin:0}
+.creator-adapter-controls select{width:100%;background:#0f151e;border:1px solid #394456;border-radius:7px;color:#e7edf5;padding:9px;font:inherit;font-size:11px}
+.creator-adapter-controls input[type=color]{width:100%;height:35px;padding:2px;background:#0f151e;border:1px solid #394456;border-radius:7px}
+.creator-adapter-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.creator-adapter-actions .button{font-size:10px;padding:8px 10px}
+.creator-adapter-actions #creator-adapter-export{background:linear-gradient(120deg,#7163c7,#4e79b7);border-color:#8174d4}
+@media(max-width:760px){.creator-adapter-options{grid-template-columns:1fr}.creator-adapter-presets{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.creator-adapter-presets{grid-template-columns:1fr}}
