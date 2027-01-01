@@ -199,6 +199,45 @@ test.describe('Creator Studio foundation', () => {
     expect(download.suggestedFilename()).toBe('carousel-slide-02.png');
   });
 
+
+  test('adjusts an imported image with filters, rotation and flip', async ({ page }) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
+    await page.locator('#creator-image-upload').setInputFiles({name:'adjust-me.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
+    await page.locator('#creator-image-brightness').fill('125');
+    await page.locator('#creator-image-contrast').fill('115');
+    await page.locator('#creator-image-saturation').fill('80');
+    await page.locator('#creator-image-rotation').fill('30');
+    await page.locator('#creator-image-flip').click();
+    await expect(page.locator('#creator-image-brightness')).toHaveValue('125');
+    await expect(page.locator('#creator-image-rotation')).toHaveValue('30');
+    await expect(page.locator('#creator-image-flip')).toContainText('Unflip');
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Filtered image');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
+    expect(saved.brightness).toBe(125);
+    expect(saved.rotation).toBe(30);
+    expect(saved.flipX).toBe(true);
+  });
+
+  test('exports a trimmed local video clip when browser MediaRecorder is available', async ({ page }) => {
+    const base64 = await page.evaluate(async () => {
+      const c=document.createElement('canvas');c.width=160;c.height=90;const g=c.getContext('2d');
+      const stream=c.captureStream(15),rec=new MediaRecorder(stream,{mimeType:'video/webm'}),chunks=[];
+      rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+      const data=await new Promise(resolve=>{rec.onstop=async()=>{const blob=new Blob(chunks,{type:'video/webm'}),reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(blob);};rec.start();let n=0;const timer=setInterval(()=>{g.fillStyle=n++%2?'#a35cff':'#29b8a2';g.fillRect(0,0,160,90);},60);setTimeout(()=>{clearInterval(timer);rec.stop();stream.getTracks().forEach(t=>t.stop());},1000);});
+      return data;
+    });
+    await page.locator('#creator-video-file').setInputFiles({name:'local-test.webm',mimeType:'video/webm',buffer:Buffer.from(base64,'base64')});
+    await expect(page.locator('#creator-video-export')).toBeEnabled({timeout:10000});
+    await page.locator('#creator-video-start').fill('0');
+    await page.locator('#creator-video-end').fill('0.5');
+    const downloadPromise=page.waitForEvent('download',{timeout:15000});
+    await page.locator('#creator-video-export').click();
+    const download=await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\\.webm$/);
+  });
+
   test('shows local video trim and export controls', async ({ page }) => {
     await expect(page.locator('#creator-video-file')).toBeVisible();
     await expect(page.locator('#creator-video-export')).toBeDisabled();
