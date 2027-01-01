@@ -335,6 +335,33 @@ test.describe('Creator Studio foundation', () => {
     await expect(page.locator('#creator-project-list')).toContainText('No saved projects yet');
   });
 
+  test('supports multiline text editing, alignment, spacing, outlines and saved typography', async ({ page }) => {
+    await page.locator('#creator-add-text').click();
+    await page.locator('#creator-dialog-value').fill('A strong headline\nA useful supporting line');
+    await page.locator('#creator-dialog-confirm').click();
+    await expect(page.locator('#creator-layer-list')).toContainText('A strong headline');
+    await page.locator('#creator-layer-text-align').selectOption('center');
+    await page.locator('#creator-layer-line-height').fill('145');
+    await page.locator('#creator-layer-outline-color').fill('#112233');
+    await page.locator('#creator-layer-outline-width').fill('3');
+    await page.locator('#creator-edit-text').click();
+    await expect(page.locator('#creator-dialog-value')).toHaveValue('A strong headline\nA useful supporting line');
+    await page.locator('#creator-dialog-value').fill('Edited headline\nSecond line\nThird line');
+    await page.locator('#creator-dialog-confirm').click();
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Typography test');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1'))[0].data.layers[0]);
+    expect(saved.text).toBe('Edited headline\nSecond line\nThird line');
+    expect(saved.align).toBe('center');
+    expect(saved.lineHeight).toBe(1.45);
+    expect(saved.outlineColor).toBe('#112233');
+    expect(saved.outlineWidth).toBe(3);
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#creator-export').click();
+    expect((await downloadPromise).suggestedFilename()).toMatch(/\.png$/);
+  });
+
   test('adds editable watermarks and stickers and exports image frames and shadows', async ({ page }) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="80" height="50" fill="#cc4422"/></svg>';
     await page.locator('#creator-image-upload').setInputFiles({name:'framed-image.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
