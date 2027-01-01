@@ -721,7 +721,7 @@ test('Finance Planner transaction ledger persists and version 4 backup restores 
   await expect(page.locator('#finance-transaction-list')).toContainText('Monthly SIP');
   const backup=await page.evaluate(()=>localStorage.getItem('everyday-utility-finance-v1'));
   const parsed=JSON.parse(backup);
-  expect(parsed.version).toBe(4);
+  expect(parsed.version).toBe(5);
   expect(parsed.transactions).toHaveLength(1);
   expect(parsed.transactions[0].amountPaise).toBe(500000);
   await page.locator('.finance-nav a[href="#finance-data"]').click();
@@ -868,7 +868,7 @@ test('Finance Planner SIP schedules stay separate from actual transactions and s
   await expect(page.locator('#finance-sip-list')).toContainText('due');
   await expect(page.locator('#finance-transaction-count')).toContainText('0 transactions');
   const saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('everyday-utility-finance-v1')));
-  expect(saved.version).toBe(4);
+  expect(saved.version).toBe(5);
   expect(saved.sipSchedules).toHaveLength(1);
   await page.reload();
   await page.locator('.finance-nav a[href="#finance-investments"]').click();
