@@ -258,3 +258,44 @@
 
 /* Finance Planner monthly budget */
 .finance-budget-positive{color:#236f67}.finance-budget-negative{color:#a34e43}
+
+/* Document Studio landing page refinement */
+.wrap{padding-top:22px}
+header{height:66px}
+.brand{display:block;line-height:1.25;letter-spacing:-.2px}
+.brand span{margin-top:3px;font-size:10px;letter-spacing:1.45px}
+.hero{grid-template-columns:minmax(0,1.08fr) minmax(280px,.72fr);gap:clamp(28px,5vw,72px);padding:20px 0 30px;min-height:0}
+.hero-copy{max-width:650px}
+.hero .eyebrow{font-size:11px;letter-spacing:1.55px}
+.hero h1{max-width:700px;margin:13px 0 14px;font-size:clamp(38px,4.6vw,56px);line-height:1.04;letter-spacing:-2.3px}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{max-width:540px;margin:0;color:#647585;font-size:16px;line-height:1.65}
+.hero-actions{display:flex;align-items:center;gap:17px;flex-wrap:wrap;margin-top:20px}
+.hero-primary,.hero-secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;text-decoration:none;font-size:13px;font-weight:800}
+.hero-primary{padding:0 18px;border-radius:10px;background:var(--teal);color:white;box-shadow:0 5px 14px #176b6226}
+.hero-primary:hover{background:#12584f;transform:translateY(-1px)}
+.hero-secondary{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.hero-proof{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;color:#60756d;font-size:11px;font-weight:700}
+.hero-proof span{white-space:nowrap}
+.hero-art{position:relative;min-height:235px;max-height:260px;overflow:hidden;border:1px solid #e1ece7;border-radius:24px;background:linear-gradient(135deg,#e5f4ee 0%,#e9f0fa 100%)}
+.hero-art-glow{position:absolute;width:230px;height:230px;border-radius:50%;background:#fff9;filter:blur(2px)}
+.hero-art .paper{position:relative;width:164px;height:190px;padding:17px;transform:rotate(4deg);box-shadow:0 20px 45px #17304420}
+.hero-art .photo{height:82px}
+.paper-stamp{position:absolute;right:14px;bottom:13px;padding:4px 7px;border:1px solid #b6d8ca;border-radius:5px;color:#267363;font-size:8px;font-weight:900;letter-spacing:1px;transform:rotate(-5deg)}
+.hero-art-caption{position:absolute;bottom:13px;left:0;right:0;text-align:center;color:#5b7b73;font-size:9px;font-weight:850;letter-spacing:1.8px}
+.tool-hub{margin-top:0;padding:22px 24px 24px;border-radius:20px}
+.tool-hub-heading{align-items:center;margin-bottom:17px}
+.tool-hub-heading h2{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.8px}
+.tool-hub-heading p{font-size:13px}
+.tool-category{padding:17px;border-radius:18px}
+.tool-category-tools .tool-tile{min-height:174px;max-height:none;padding:15px;border-radius:14px}
+.tool-category-tools .tool-tile-copy{padding-top:10px}
+.tool-category-tools .tool-tile-bottom{margin-top:10px;padding-top:9px}
+.tool-category-feature.tool-tile{min-height:185px;padding:18px;border-radius:18px}
+.tool-category-feature .tool-category-number{margin-bottom:8px}
+.tool-category-feature-icon{width:40px;height:40px;margin-bottom:8px;border-radius:12px;font-size:22px}
+.tool-category-feature>strong{font-size:17px}
+.tool-category-feature>small{font-size:12px}
+@media(max-width:850px){.hero{grid-template-columns:minmax(0,1fr) minmax(220px,.7fr);gap:24px}.hero-art{min-height:210px}}
+@media(max-width:680px){.wrap{padding:18px 16px}.hero{grid-template-columns:1fr;padding:14px 0 22px;gap:16px}.hero h1{font-size:clamp(36px,9vw,48px);letter-spacing:-1.7px}.hero p{font-size:14px}.hero-art{display:none}.hero-actions{margin-top:16px}.hero-proof{gap:9px 13px;margin-top:13px}.tool-hub{padding:17px}.tool-hub-heading{align-items:flex-start;gap:10px}.tool-hub-heading h2{font-size:23px}.tool-hub-heading p{font-size:12px}.hub-secure{font-size:10px;padding:6px 9px}.tool-category{padding:13px}.tool-category-tools .tool-tile{min-height:164px}}
+@media(prefers-reduced-motion:reduce){.hero-primary{transition:none}}
