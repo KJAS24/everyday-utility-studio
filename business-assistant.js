@@ -82,7 +82,7 @@
   $('biz-convert-quotation').addEventListener('click',()=>{
     if($('biz-document-type').value!=='Quotation')return;
     $('biz-document-type').value='Invoice';$('biz-document-number').value='';
-    $('biz-date').value=new Date().toISOString().slice(0,10);$('biz-due-date').value='';
+    $('biz-date').value=localDateString();$('biz-due-date').value='';
     update();saveStatus('Quotation converted into an invoice draft. Enter a new invoice number and due date, then review every detail before printing.');
   });
   addItem('Item / service','','1','Nos','0','18');
