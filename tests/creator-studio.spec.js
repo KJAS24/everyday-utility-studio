@@ -678,7 +678,8 @@ test.describe('Persistent layer groups', () => {
     await page.locator('#creator-add-shape').click();
     await page.locator('#creator-duplicate-layer').click();
     const items = page.locator('.creator-layer-item');
-    await items.nth(0).click({ modifiers: ['Control'] });
+    // The duplicated layer is selected by default; Ctrl-click the other layer.
+    await items.nth(1).click({ modifiers: ['Control'] });
     await expect(page.locator('#creator-group-layer')).toBeEnabled();
     await page.locator('#creator-group-layer').click();
     await expect(page.locator('.creator-layer-group-tag')).toHaveCount(2);
