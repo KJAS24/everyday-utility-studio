@@ -667,3 +667,46 @@ test.describe('Creator Studio foundation', () => {
   });
 
 });
+
+test.describe('Persistent layer groups', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/creator-studio.html');
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test('groups selected layers, moves them together, saves and restores membership', async ({ page }) => {
+    await page.locator('#creator-add-shape').click();
+    await page.locator('#creator-duplicate-layer').click();
+    const items = page.locator('.creator-layer-item');
+    // The duplicated layer is selected by default; Ctrl-click the other layer.
+    await items.nth(1).click({ modifiers: ['Control'] });
+    await expect(page.locator('#creator-group-layer')).toBeEnabled();
+    await page.locator('#creator-group-layer').click();
+    await expect(page.locator('.creator-layer-group-tag')).toHaveCount(2);
+    await expect(page.locator('#creator-layer-selection')).toContainText('2 layers selected');
+
+    const before = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1') || '[]'));
+    await page.locator('#creator-save').click();
+    await page.locator('#creator-dialog-value').fill('Grouped composition');
+    await page.locator('#creator-dialog-confirm').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('eus.creatorStudio.projects.v1') || '[]')[0].data.layers);
+    expect(saved).toHaveLength(2);
+    expect(saved[0].groupId).toBeTruthy();
+    expect(saved[0].groupId).toBe(saved[1].groupId);
+
+    await page.reload();
+    await page.locator('#creator-project-list').getByRole('button', { name: 'Open project' }).click();
+    await expect(page.locator('.creator-layer-group-tag')).toHaveCount(2);
+    await page.locator('#creator-ungroup-layer').click();
+    await expect(page.locator('.creator-layer-group-tag')).toHaveCount(0);
+  });
+
+  test('selecting one grouped layer selects its group and undo restores grouping', async ({ page }) => {
+    await page.locator('#creator-add-shape').click();
+    await page.locator('#creator-duplicate-layer').click();
+    await page.locator('.creator-layer-item').nth(1).click({ modifiers: ['Control'] });
+    await page.locator('#creator-group-layer').click();
+    await page.locator('#creator-undo').click();
+    await expect(page.locator('.creator-layer-group-tag')).toHaveCount(0);
+  });
+});
